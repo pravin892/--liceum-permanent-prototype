@@ -1,0 +1,5 @@
+export const projects = [
+{id:"PRJ-0012",title:"AI Engineer",status:"active",posted:"Posted about 2 months ago",type:"Fixed",level:"Intermediate",budget:"$1500",description:"Develop, train and optimize machine learning and deep learning models.",skills:["Artificial Intelligence","Product Development"]},
+{id:"PRJ-0013",title:"Full Stack",status:"active",posted:"Posted about 2 months ago",type:"Pay Not Yet Set",level:"Intermediate",budget:"Pay not yet set",description:"Build and maintain a full-stack web application.",skills:["Web Development","JavaScript"]},
+{id:"PRJ-0008",title:"Website Redesign",status:"archived",posted:"Posted about 4 months ago",type:"Fixed",level:"Expert",budget:"$2,000",description:"Refresh the product website and improve user experience.",skills:["UI/UX Design","Web Design"]}
+];

@@ -1,0 +1,1 @@
+const KEY="liceum-demo-requester"; export function readUser(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch{return null}} export function saveUser(user){try{localStorage.setItem(KEY,JSON.stringify(user))}catch{}}

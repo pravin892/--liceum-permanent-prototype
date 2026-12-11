@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Liceum.ai — Authentication Prototype</title>
+<style>
+:root{--dark:#33332c;--cream:#f8f8ed;--ink:#20211e;--muted:#92938c;--line:#e7e7df;--white:#fff;--mint:#a7f4d7}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Arial,Helvetica,sans-serif;color:var(--ink);background:var(--dark);min-height:100vh}
+button,input,select{font:inherit}
+.auth-shell{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;gap:4.3vw;padding:22px 1.35vw 22px 0;align-items:stretch}
+.brand-side{position:relative;min-height:calc(100vh - 44px);overflow:hidden;color:#fff;padding:54px 0 0 max(7vw,40px)}
+.brand-copy{position:relative;z-index:2;max-width:440px;margin-left:auto;margin-right:4vw}
+.brand-copy h1{font-size:34px;line-height:1.18;margin:0 0 12px;font-weight:700;letter-spacing:-.7px}
+.brand-copy p{font-size:16px;line-height:1.55;margin:0;max-width:430px}
+.logo-mark{position:absolute;z-index:2;top:32%;left:50%;transform:translateX(-50%);width:225px;height:225px}
+.logo-mark svg{width:100%;height:100%;display:block}
+.globe{position:absolute;z-index:1;left:-9%;bottom:-22%;width:100%;max-width:820px;height:390px;border-radius:50% 50% 0 0/42% 42% 0 0;
+background:
+radial-gradient(ellipse at 51% 20%,rgba(220,255,239,.95) 0 2%,transparent 3%),
+radial-gradient(ellipse at 48% 47%,rgba(97,255,191,.9),rgba(15,190,125,.75) 38%,rgba(3,98,69,.2) 66%,transparent 70%),
+repeating-radial-gradient(ellipse at 50% 65%,transparent 0 8px,rgba(220,255,244,.32) 9px 11px,transparent 12px 18px);
+filter:drop-shadow(0 -12px 24px rgba(79,255,186,.2));}
+.globe:before{content:"";position:absolute;inset:10% 2% 0;border-radius:50%;background-image:radial-gradient(rgba(235,255,248,.82) 1.7px,transparent 2.2px);background-size:9px 9px;mask-image:radial-gradient(ellipse at 50% 42%,#000 0 48%,transparent 72%);opacity:.8}
+.globe:after{content:"";position:absolute;inset:0;border-radius:50%;border-top:2px dashed rgba(225,255,244,.7);transform:rotate(-7deg)}
+.form-side{background:var(--cream);border-radius:18px;min-height:calc(100vh - 44px);display:flex;align-items:center;justify-content:center;padding:46px 40px}
+.form-card{width:min(100%,504px)}
+.form-card.signup{width:min(100%,504px)}
+.form-title{text-align:center;font-size:25px;font-weight:650;margin:0 0 27px}
+.field{margin-bottom:22px}
+.field label{display:block;font-size:14px;font-weight:600;margin:0 0 9px}
+.required{color:#d94b4b}
+.field input,.field select{width:100%;height:43px;border:1px solid var(--line);border-radius:6px;background:#fff;padding:0 13px;color:#282923;outline:none;box-shadow:0 1px 2px rgba(0,0,0,.025)}
+.field input::placeholder{color:#b9bab7}
+.field input:focus,.field select:focus{border-color:#8f9085;box-shadow:0 0 0 3px rgba(51,51,44,.08)}
+.password-wrap{position:relative}
+.password-wrap input{padding-right:48px}
+.eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#747770;cursor:pointer;font-size:18px;padding:4px}
+.forgot{display:block;text-align:left;margin-top:-9px;margin-bottom:27px;color:#92938c;text-decoration:none;font-size:14px}
+.primary{width:100%;height:44px;border:0;border-radius:6px;background:var(--dark);color:white;font-weight:600;cursor:pointer}
+.primary:hover{background:#48483f}
+.divider{display:flex;align-items:center;gap:12px;margin:30px 0 29px;color:#9b9c94;font-size:11px}
+.divider:before,.divider:after{content:"";height:1px;background:#e9e9df;flex:1}
+.divider span{width:30px;height:30px;border:1px solid #eeeeE5;border-radius:50%;display:grid;place-items:center;background:var(--cream)}
+.social{width:100%;height:46px;background:#fff;border:1px solid #e2e3dc;border-radius:6px;margin-bottom:13px;display:flex;align-items:center;justify-content:center;gap:13px;cursor:pointer;color:#20211e;font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.social:hover{background:#fdfdf9;border-color:#cfcfc5}
+.google-g{font-weight:800;font-size:20px;background:conic-gradient(from -45deg,#4285f4 0 25%,#34a853 25% 48%,#fbbc05 48% 70%,#ea4335 70%);background-clip:text;-webkit-background-clip:text;color:transparent}
+.apple{font-size:20px;color:#111}
+.switch{text-align:center;margin:8px 0 0;font-size:14px;color:#92938c}
+.switch a{color:#8b8c84;text-decoration:underline;cursor:pointer}
+.signup-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.signup .field{margin-bottom:20px}
+.signup .form-title{display:none}
+.signup .divider{margin:24px 0 25px}
+.signup .social{height:45px}
+.signup .switch{margin-top:8px}
+.toast{display:none;background:#fff2e9;border:1px solid #f0d4bf;color:#8b4a1d;padding:10px 12px;border-radius:7px;font-size:13px;margin:-12px 0 16px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.42);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+.dialog{width:min(100%,500px);background:white;border-radius:12px;box-shadow:0 18px 65px rgba(0,0,0,.28);overflow:hidden;color:#202124}
+.dialog-top{height:55px;border-bottom:1px solid #eee;display:flex;align-items:center;padding:0 20px;gap:10px;font-size:14px}
+.dialog-logo{font-size:20px;font-weight:800;color:#4285f4}
+.dialog-content{padding:30px 26px 25px}
+.dialog-content h2{font-size:25px;font-weight:500;margin:0 0 12px}
+.dialog-content p{margin:0 0 25px;color:#5f6368;font-size:14px}
+.account{width:100%;display:flex;align-items:center;gap:14px;padding:13px 10px;border:0;border-top:1px solid #eee;background:white;text-align:left;cursor:pointer}
+.account:hover{background:#f7f9fc}
+.account:last-of-type{border-bottom:1px solid #eee}
+.account-avatar{width:38px;height:38px;border-radius:50%;background:#dce7fa;color:#34558c;display:grid;place-items:center;font-weight:700}
+.account-name{font-size:14px;font-weight:600}.account-email{font-size:13px;color:#5f6368;margin-top:3px}
+.another{display:block;margin:20px auto 0;border:0;background:white;color:#1a73e8;cursor:pointer;font-size:14px}
+.apple-dialog .dialog-logo{color:#111}
+.apple-dialog .dialog-content{text-align:center;padding:34px 30px}
+.apple-icon{font-size:37px;margin-bottom:12px}
+.apple-dialog h2{font-size:23px;font-weight:600}
+.apple-account{border:1px solid #e5e5e5;border-radius:9px;padding:14px;margin:20px 0;text-align:left}
+.apple-account strong{display:block;font-size:14px;margin-bottom:4px}
+.apple-account span{font-size:13px;color:#686868}
+.dialog-actions{display:flex;gap:10px;margin-top:20px}
+.dialog-actions button{flex:1;height:40px;border-radius:7px;border:1px solid #ddd;background:white;cursor:pointer}
+.dialog-actions .continue{background:#222;color:white;border-color:#222}
+.demo-note{text-align:center;color:#8c8d85;font-size:11px;margin-top:18px}
+@media(max-width:850px){.auth-shell{grid-template-columns:1fr;padding:0;gap:0}.brand-side{min-height:260px;padding:36px 28px}.brand-copy{margin:0;max-width:100%}.brand-copy h1{font-size:27px}.logo-mark{width:105px;height:105px;top:auto;bottom:10px;right:25px;left:auto;transform:none;opacity:.8}.globe{width:55%;height:170px;left:auto;right:-10%;bottom:-90px}.form-side{min-height:calc(100vh - 260px);border-radius:18px 18px 0 0;padding:38px 22px}.form-title{font-size:23px}}
+@media(max-width:480px){.brand-side{min-height:220px}.brand-copy p{font-size:14px}.logo-mark{width:75px;height:75px;bottom:10px;right:15px}.form-side{min-height:calc(100vh - 220px);padding:32px 18px}.signup-grid{grid-template-columns:1fr;gap:0}.signup .field{margin-bottom:15px}.field{margin-bottom:18px}.divider{margin:24px 0}.dialog-content{padding:25px 18px}}
+</style>
+
+<style>
+/* Requester Projects page shown after successful demo signup */
+#requesterApp{display:none;position:relative;width:100%;min-height:100vh;background:linear-gradient(180deg,#f7f8ed 0%,#e1f5df 100%);color:#20231f;font-family:Inter,Arial,sans-serif}
+.app-topbar{height:70px;background:#fbfcf6;border-bottom:1px solid #e5e8dd;display:flex;align-items:center;padding:0 25px;gap:28px;position:sticky;top:0;z-index:4}
+.app-logo{width:28px;height:28px;display:grid;place-items:center;font-size:32px;color:#111;margin-right:3px}
+.app-nav{display:flex;align-items:center;gap:18px;white-space:nowrap}
+.app-nav button,.app-user button{border:0;background:transparent;color:#20231f;font-size:15px;cursor:pointer;padding:8px 0}
+.app-nav button:hover{text-decoration:underline}
+.app-spacer{flex:1}
+.app-search-talent{height:42px;width:282px;border:1px solid #d9ddd3;background:#fff;border-radius:8px;display:flex;align-items:center;padding:0 12px;gap:9px;color:#a1a49e}
+.app-search-talent input{border:0;outline:0;width:150px;font-size:14px}
+.app-search-talent select{border:0;border-left:1px solid #eee;padding-left:10px;background:white;color:#252822}
+.app-bell{font-size:21px;position:relative}
+.app-bell:after{content:"10";position:absolute;top:-8px;right:-9px;background:#e64c58;color:white;border-radius:20px;font-size:10px;padding:3px 5px}
+.app-avatar{width:38px;height:38px;border-radius:50%;background:#d52aa5;color:white;display:grid;place-items:center;font-size:14px;font-weight:700}
+.app-user{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.app-user span:last-child{font-size:14px}
+.projects-main{max-width:1230px;margin:0 auto;padding:104px 0 60px}
+.projects-actions{display:flex;justify-content:flex-end;margin-bottom:17px}
+.post-job{background:#33332c;color:white;border:0;border-radius:10px;padding:12px 18px;font-size:15px;font-weight:650;cursor:pointer}
+.post-job:hover{background:#4a4a40}
+.project-search{height:44px;width:100%;border:1px solid #e1e5dc;border-radius:9px;background:white;display:flex;align-items:center;padding:0 14px;gap:12px;margin-bottom:26px;box-shadow:0 1px 2px rgba(0,0,0,.025)}
+.project-search span{font-size:20px;color:#9da39a}
+.project-search input{border:0;outline:0;width:100%;font-size:16px;color:#292d28}
+.project-tabs{height:52px;display:flex;align-items:stretch;gap:2px;border-bottom:1px solid #e0e6dc;margin-bottom:26px}
+.project-tabs button{border:0;background:transparent;padding:0 18px;color:#272b26;font-size:15px;cursor:pointer;border-bottom:2px solid transparent}
+.project-tabs button.active{border-bottom-color:#33332c;font-weight:650}
+.project-card{background:#fff;border:1px solid #e4e9e2;border-radius:15px;padding:25px 26px 26px;margin-bottom:18px;box-shadow:0 2px 8px rgba(35,55,32,.045);position:relative}
+.project-posted{font-size:14px;color:#929791;margin-bottom:8px}
+.project-title{font-size:20px;font-weight:650;margin:0 0 10px}
+.project-open{display:inline-block;border:1px solid #e4e7e1;border-radius:20px;padding:6px 12px;color:#777e77;font-size:13px;margin-bottom:11px}
+.project-meta{display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:15px;margin-bottom:18px}
+.project-meta .budget{color:#099b55;font-weight:600}
+.project-desc{font-size:15px;color:#929791;margin:0 0 3px;max-width:900px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.project-more{color:#1766ce;text-decoration:none;font-size:15px;cursor:pointer}
+.project-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.project-tag{background:#33332c;color:#fff;border-radius:22px;padding:8px 13px;font-size:13px}
+.project-menu{position:absolute;right:25px;top:25px;border:0;background:transparent;font-size:22px;cursor:pointer;color:#444}
+.project-menu-pop{display:none;position:absolute;right:22px;top:52px;background:white;border:1px solid #e5e5e5;border-radius:8px;box-shadow:0 6px 18px #0002;z-index:2;min-width:130px}
+.project-menu-pop button{display:block;width:100%;border:0;background:white;text-align:left;padding:10px 13px;cursor:pointer}
+.project-menu-pop button:hover{background:#f4f5ef}
+.project-empty{display:none;text-align:center;color:#777;padding:35px;background:#fff;border-radius:12px}
+.app-help{position:fixed;bottom:25px;left:25px;width:52px;height:52px;border:0;border-radius:50%;background:#33332c;color:white;font-size:24px;z-index:5;cursor:pointer}
+@media(max-width:1300px){.projects-main{margin:0 5%;}}
+@media(max-width:900px){.app-topbar{padding:0 14px;gap:12px}.app-nav{gap:9px}.app-nav button{font-size:12px}.app-search-talent{display:none}.app-user span:last-child{display:none}.projects-main{padding-top:55px}}
+@media(max-width:600px){.app-nav button:nth-child(3),.app-nav button:nth-child(4){display:none}.projects-main{margin:0 14px;padding-top:35px}.project-card{padding:20px 16px}.project-title{font-size:18px}.project-meta{font-size:13px;gap:8px}.project-desc{white-space:normal}.app-topbar{height:60px}}
+</style>
+
+</head>
+<body>
+<div class="auth-shell">
+  <section class="brand-side">
+    <div class="brand-copy">
+      <h1>Welcome to Liceum.ai</h1>
+      <p>A human-centered moderation platform that<br class="desktop-break"> turns AI signals into clear, auditable decisions.</p>
+    </div>
+    <div class="logo-mark" aria-label="Liceum symbol">
+      <svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+        <path fill="#fff" d="M14 116 C73 108 104 76 116 14 L139 14 L139 139 L14 139 Z"/>
+        <path fill="#fff" d="M226 124 C167 132 136 164 124 226 L101 226 L101 101 L226 101 Z"/>
+      </svg>
+    </div>
+    <div class="globe"></div>
+  </section>
+  <section class="form-side">
+    <form class="form-card" id="loginForm">
+      <h2 class="form-title">Sign in to your account</h2>
+      <div class="toast" id="loginToast"></div>
+      <div class="field"><label>Email Address</label><input id="loginEmail" type="email" placeholder="your@email.com" required></div>
+      <div class="field"><label>Password</label><div class="password-wrap"><input id="loginPassword" type="password" required><button class="eye" type="button" data-target="loginPassword" aria-label="Show password">◉</button></div></div>
+      <button type="button" id="fillDemoLogin" style="border:0;background:transparent;color:#777e77;text-decoration:underline;font-size:12px;padding:0 0 16px;cursor:pointer">Fill demo login credentials</button>
+      <a class="forgot" href="#" id="forgotLink">Password forgotten?</a>
+      <button class="primary" type="button" id="loginSubmitBtn">Sign in with Email</button>
+      <div class="divider"><span>OR</span></div>
+      <button class="social" type="button" data-provider="google"><span class="google-g">G</span>Sign in with Google</button>
+      <button class="social" type="button" data-provider="apple"><span class="apple">●</span>Sign in with Apple</button>
+      <p class="switch">Do not have an account yet? <a id="toSignup">Sign up</a></p>
+    </form>
+
+    <form class="form-card" id="forgotForm" style="display:none">
+      <h2 class="form-title" style="text-align:left;margin-bottom:7px">Forgot your password?</h2>
+      <p style="color:#92938c;font-size:14px;line-height:1.5;margin:0 0 30px">Enter your email address and we'll send you a link to reset your password.</p>
+      <div class="toast" id="forgotToast"></div>
+      <div class="field">
+        <label>Email Address</label>
+        <input id="forgotEmail" type="email" placeholder="Enter your email address" required>
+        <span id="forgotError" style="display:none;color:#d94b4b;font-size:13px;margin-top:6px">Please enter a valid email address</span>
+      </div>
+      <button class="primary" type="submit">Send Reset Link</button>
+      <p class="switch" style="margin-top:28px"><a id="forgotBack">Back to Sign In</a></p>
+    </form>
+
+    <section class="form-card" id="emailSentScreen" style="display:none;text-align:center">
+      <div style="width:54px;height:54px;border-radius:50%;background:#e4f8ef;color:#07885a;display:grid;place-items:center;margin:0 auto 14px;font-size:27px">✉</div>
+      <h2 class="form-title" style="margin-bottom:7px">Check your email</h2>
+      <p style="color:#92938c;font-size:15px;margin:0 0 20px">We've sent a password reset link to your email address.</p>
+      <p style="color:#55584f;font-size:14px;line-height:1.55;margin:0 0 25px">Please check your email and click the link to reset your password. The link will expire in 15 minutes.</p>
+      <button class="social" type="button" id="sentBackToLogin" style="height:44px;margin:0">← &nbsp; Back to Sign In</button>
+    </section>
+
+    <form class="form-card signup" id="signupForm" style="display:none">
+      <div class="toast" id="signupToast"></div>
+      <p style="font-size:12px;color:#777e77;margin:0 0 6px">Quick demo: fill the sample requester details, then continue to My Projects.</p>
+      <button type="button" id="fillDemoSignup" style="border:0;background:transparent;color:#777e77;text-decoration:underline;font-size:12px;padding:0 0 12px;cursor:pointer">Use demo requester details</button>
+
+      <div class="signup-grid">
+        <div class="field"><label>First Name <span class="required">*</span></label><input id="firstName" placeholder="Enter your first name" required></div>
+        <div class="field"><label>Last Name <span class="required">*</span></label><input id="lastName" placeholder="Enter your last name" required></div>
+      </div>
+      <div class="field"><label>Email Address <span class="required">*</span></label><input id="signupEmail" type="email" placeholder="your@email.com" required></div>
+      <div class="field"><label>Password <span class="required">*</span></label><div class="password-wrap"><input id="signupPassword" type="password" placeholder="Enter your password" minlength="8" required><button class="eye" type="button" data-target="signupPassword">◉</button></div></div>
+      <div class="field"><label>Repeat password <span class="required">*</span></label><div class="password-wrap"><input id="repeatPassword" type="password" placeholder="Repeat your password" required><button class="eye" type="button" data-target="repeatPassword">◉</button></div></div>
+      <div class="signup-grid">
+        <div class="field"><label>Role <span class="required">*</span></label><select id="role" required><option value="">Select a role</option><option>Requester</option><option>Worker</option></select></div>
+        <div class="field"><label>Country <span class="required">*</span></label><select id="country" required><option value="">Select your country</option><option>India</option><option>United States</option><option>United Kingdom</option><option>Canada</option><option>Australia</option><option>Other</option></select></div>
+      </div>
+      <button class="primary" type="submit">Sign up with Email</button>
+      <div class="divider"><span>OR</span></div>
+      <button class="social" type="button" data-provider="google"><span class="google-g">G</span>Sign up with Google</button>
+      <button class="social" type="button" data-provider="apple"><span class="apple">●</span>Sign up with Apple</button>
+      <p class="switch">Already have an account? <a id="toLogin">Sign in</a></p>
+    </form>
+  </section>
+</div>
+
+
+<div id="requesterApp">
+  <header class="app-topbar">
+    <div class="app-logo">✦</div>
+    <nav class="app-nav">
+      <button>Find Freelancers⌄</button>
+      <button>My Projects⌄</button>
+      <button>Insights⌄</button>
+      <button>Inbox</button>
+    </nav>
+    <div class="app-spacer"></div>
+    <div class="app-search-talent"><span>⌕</span><input placeholder="Search talent"><select><option>Talent</option><option>Projects</option></select></div>
+    <div class="app-bell">♟</div>
+    <div class="app-user"><div class="app-avatar" id="appAvatar">JD</div><span id="appUserEmail">jordan.davis@example.com　⌄</span></div>
+  </header>
+  <main class="projects-main">
+    <div class="projects-actions"><button class="post-job" id="postJobBtn">＋ &nbsp;Post a job</button></div>
+    <div class="project-search"><span>⌕</span><input id="projectSearchInput" placeholder="Search for a project"></div>
+    <div class="project-tabs"><button class="active" data-tab="active">Active</button><button data-tab="archived">Archived</button></div>
+    <div id="projectList">
+      <article class="project-card" data-status="active">
+        <button class="project-menu" aria-label="Project options">⋮</button>
+        <div class="project-menu-pop"><button>View project</button><button>Edit project</button><button>Archive</button></div>
+        <div class="project-posted">Posted about 2 months ago</div>
+        <h2 class="project-title">AI Engineer</h2>
+        <span class="project-open">OPEN</span>
+        <div class="project-meta"><span>Fixed</span><span>◢ &nbsp;Intermediate</span><span class="budget">◆ &nbsp;Est. Budget: $1500</span></div>
+        <p class="project-desc">• &nbsp;Develop, train and optimize machine learning and deep learning models.</p>
+        <a class="project-more" href="#">more</a>
+        <div class="project-tags"><span class="project-tag">Artificial Intelligence</span><span class="project-tag">Product Development</span></div>
+      </article>
+      <article class="project-card" data-status="active">
+        <button class="project-menu" aria-label="Project options">⋮</button>
+        <div class="project-menu-pop"><button>View project</button><button>Edit project</button><button>Archive</button></div>
+        <div class="project-posted">Posted about 2 months ago</div>
+        <h2 class="project-title">Full Stack</h2>
+        <span class="project-open">OPEN</span>
+        <div class="project-meta"><span>Pay Not Yet Set</span><span>◢ &nbsp;Intermediate</span><span class="budget">◆ &nbsp;Est. Budget: Pay not yet set</span></div>
+        <p class="project-desc">dbhghgh</p>
+        <div class="project-tags"><span class="project-tag">Web Development</span><span class="project-tag">JavaScript</span></div>
+      </article>
+      <article class="project-card" data-status="archived" style="display:none">
+        <div class="project-posted">Posted about 4 months ago</div><h2 class="project-title">Website Redesign</h2><span class="project-open">ARCHIVED</span>
+        <div class="project-meta"><span>Fixed</span><span>◢ &nbsp;Expert</span><span class="budget">◆ &nbsp;Est. Budget: $2,000</span></div>
+        <div class="project-tags"><span class="project-tag">UI/UX Design</span><span class="project-tag">Web Design</span></div>
+      </article>
+    </div>
+    <div class="project-empty" id="projectEmpty">No projects found.</div>
+  </main>
+  <button class="app-help" title="Help">?</button>
+</div>
+
+<div class="overlay" id="googleOverlay" role="dialog" aria-modal="true">
+  <div class="dialog">
+    <div class="dialog-top"><span class="dialog-logo">G</span><span>Sign in with Google</span></div>
+    <div class="dialog-content">
+      <h2>Choose an account</h2><p>to continue to <b>liceum.ai</b></p>
+      <button class="account" data-demo-account="google">
+        <span class="account-avatar">JD</span><span><span class="account-name">Jordan Davis</span><span class="account-email">jordan.davis@example.com</span></span>
+      </button>
+      <button class="account" data-demo-account="google">
+        <span class="account-avatar" style="background:#e4f1e8;color:#287345">AT</span><span><span class="account-name">Alex Taylor</span><span class="account-email">alex.taylor@example.com</span></span>
+      </button>
+      <button class="another" id="googleAnother">Use another account</button>
+      <div class="demo-note">Demo account chooser · No real Google account is accessed</div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="appleOverlay" role="dialog" aria-modal="true">
+  <div class="dialog apple-dialog">
+    <div class="dialog-top"><span class="dialog-logo">●</span><span>Sign in with Apple</span></div>
+    <div class="dialog-content">
+      <div class="apple-icon">●</div><h2>Apple Account</h2>
+      <p>Continue to <b>liceum.ai</b> using this demo account.</p>
+      <div class="apple-account"><strong>Jordan Demo</strong><span>jordan.demo@privaterelay.example</span></div>
+      <div class="dialog-actions"><button id="appleCancel">Cancel</button><button class="continue" id="appleContinue">Continue</button></div>
+      <div class="demo-note">Demo account chooser · No real Apple account is accessed</div>
+    </div>
+  </div>
+</div>
+<script>
+const loginForm=document.getElementById('loginForm'),signupForm=document.getElementById('signupForm'),forgotForm=document.getElementById('forgotForm'),emailSentScreen=document.getElementById('emailSentScreen');
+function showForm(which){
+  loginForm.style.display=which==='login'?'block':'none';
+  signupForm.style.display=which==='signup'?'block':'none';
+  forgotForm.style.display=which==='forgot'?'block':'none';
+  emailSentScreen.style.display=which==='sent'?'block':'none';
+}
+document.getElementById('toSignup').onclick=()=>showForm('signup');
+document.getElementById('toLogin').onclick=()=>showForm('login');
+document.getElementById('forgotLink').onclick=e=>{e.preventDefault();showForm('forgot');};
+document.getElementById('forgotBack').onclick=()=>showForm('login');
+document.getElementById('sentBackToLogin').onclick=()=>showForm('login');
+document.querySelectorAll('.eye').forEach(btn=>btn.addEventListener('click',()=>{const input=document.getElementById(btn.dataset.target);input.type=input.type==='password'?'text':'password';btn.textContent=input.type==='password'?'◉':'◎';}));
+function showToast(id,msg){const t=document.getElementById(id);t.textContent=msg;t.style.display='block';}
+const DEFAULT_DEMO_USER={first:'Jordan',last:'Davis',email:'jordan.davis@example.com',password:'Demo@12345',role:'Requester',country:'India'};
+function getDemoUser(){
+  try{return JSON.parse(localStorage.getItem('liceumDemoRequester'))||DEFAULT_DEMO_USER;}
+  catch(e){return DEFAULT_DEMO_USER;}
+}
+function saveDemoUser(user){
+  try{localStorage.setItem('liceumDemoRequester',JSON.stringify(user));}catch(e){}
+}
+function handleEmailLogin(){
+  const emailInput=document.getElementById('loginEmail');
+  const passwordInput=document.getElementById('loginPassword');
+  const email=emailInput.value.trim();
+  const password=passwordInput.value;
+  if(!email || !emailInput.checkValidity() || !password){
+    showToast('loginToast','Please enter a valid email address and password.');
+    return;
+  }
+
+  // Demo prototype only: accept any valid email and non-empty password.
+  // Reuse the saved signup profile when the email matches; otherwise create a display name from the email.
+  const saved=getDemoUser();
+  let first='Demo', last='Requester';
+  if(String(saved.email).toLowerCase()===email.toLowerCase()){
+    first=saved.first||first;
+    last=saved.last||last;
+  }else{
+    const localPart=email.split('@')[0].replace(/[._-]+/g,' ').trim();
+    const words=localPart.split(/\s+/).filter(Boolean);
+    if(words.length) first=words[0].charAt(0).toUpperCase()+words[0].slice(1);
+    if(words.length>1) last=words.slice(1).map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+  }
+  openRequesterProjects(first,last,email);
+}
+document.getElementById('loginSubmitBtn').addEventListener('click',handleEmailLogin);
+loginForm.addEventListener('submit',e=>{e.preventDefault();handleEmailLogin();});
+document.getElementById('fillDemoLogin').addEventListener('click',()=>{
+  const user=getDemoUser();
+  document.getElementById('loginEmail').value=user.email;
+  document.getElementById('loginPassword').value=user.password;
+});
+function openRequesterProjects(first='Jordan',last='Davis',email='jordan.davis@example.com'){
+  document.getElementById('appAvatar').textContent=((first[0]||'J')+(last[0]||'D')).toUpperCase();
+  document.getElementById('appUserEmail').textContent=email+'　⌄';
+  document.querySelector('.auth-shell').style.display='none';
+  document.getElementById('requesterApp').style.display='block';
+  document.body.style.background='#f3f7ea';
+  document.title='Liceum | My Projects';
+  window.scrollTo(0,0);
+}
+signupForm.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(document.getElementById('signupPassword').value!==document.getElementById('repeatPassword').value){showToast('signupToast','Passwords do not match. Please try again.');return;}
+  if(document.getElementById('role').value!=='Requester'){showToast('signupToast','This prototype currently demonstrates the Requester journey. Please select Requester.');return;}
+  const user={
+    first:document.getElementById('firstName').value.trim(),
+    last:document.getElementById('lastName').value.trim(),
+    email:document.getElementById('signupEmail').value.trim(),
+    password:document.getElementById('signupPassword').value,
+    role:document.getElementById('role').value,
+    country:document.getElementById('country').value
+  };
+  saveDemoUser(user);
+  openRequesterProjects(user.first,user.last,user.email);
+});
+document.getElementById('forgotForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const email=document.getElementById('forgotEmail');
+  const error=document.getElementById('forgotError');
+  if(!email.checkValidity()){
+    error.style.display='block';
+    email.focus();
+    return;
+  }
+  error.style.display='none';
+  showForm('sent');
+});
+document.getElementById('forgotEmail').addEventListener('input',()=>{
+  document.getElementById('forgotError').style.display='none';
+});
+document.querySelectorAll('[data-provider]').forEach(btn=>btn.addEventListener('click',()=>{document.getElementById(btn.dataset.provider+'Overlay').style.display='flex';}));
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.style.display='none';}));
+document.querySelectorAll('[data-demo-account="google"]').forEach(btn=>btn.addEventListener('click',()=>{document.getElementById('googleOverlay').style.display='none';alert('Demo Google account selected. No external sign-in was performed.');}));
+document.getElementById('googleAnother').onclick=()=>alert('This is a demo prototype. Entering another Google account is disabled.');
+document.getElementById('appleCancel').onclick=()=>document.getElementById('appleOverlay').style.display='none';
+document.getElementById('appleContinue').onclick=()=>{document.getElementById('appleOverlay').style.display='none';alert('Demo Apple account selected. No external sign-in was performed.');};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.overlay').forEach(o=>o.style.display='none');});
+
+document.getElementById('fillDemoSignup').addEventListener('click',()=>{
+  document.getElementById('firstName').value='Jordan';
+  document.getElementById('lastName').value='Davis';
+  document.getElementById('signupEmail').value='jordan.davis@example.com';
+  document.getElementById('signupPassword').value='Demo@12345';
+  document.getElementById('repeatPassword').value='Demo@12345';
+  document.getElementById('role').value='Requester';
+  document.getElementById('country').value='India';
+});
+document.querySelectorAll('.project-tabs button').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.project-tabs button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const tab=btn.dataset.tab;let visible=0;
+  document.querySelectorAll('.project-card').forEach(card=>{
+    const show=card.dataset.status===tab;card.style.display=show?'block':'none';if(show)visible++;
+  });
+  document.getElementById('projectEmpty').style.display=visible?'none':'block';
+}));
+document.getElementById('projectSearchInput').addEventListener('input',e=>{
+  const q=e.target.value.toLowerCase();let visible=0;
+  document.querySelectorAll('.project-card').forEach(card=>{
+    const activeTab=document.querySelector('.project-tabs button.active').dataset.tab;
+    const show=card.dataset.status===activeTab && card.innerText.toLowerCase().includes(q);
+    card.style.display=show?'block':'none';if(show)visible++;
+  });
+  document.getElementById('projectEmpty').style.display=visible?'none':'block';
+});
+document.querySelectorAll('.project-menu').forEach(btn=>btn.addEventListener('click',()=>{
+  const pop=btn.nextElementSibling;pop.style.display=pop.style.display==='block'?'none':'block';
+}));
+document.getElementById('postJobBtn').addEventListener('click',()=>alert('Post a Job demo action. We will build the job creation flow as the next module.'));
+document.querySelectorAll('.app-nav button').forEach(btn=>{
+  if(btn.textContent.includes('My Projects')) btn.addEventListener('click',()=>{
+    document.getElementById('projectSearchInput').value='';
+    document.querySelector('.project-tabs button[data-tab="active"]').click();
+    window.scrollTo(0,0);
+  });
+});
+
+</script>
+</body>
+</html>
