@@ -1,30 +1,142 @@
-import {useMemo,useState} from "react";
-import {projects} from "./data/projects.js";
-import {readUser,saveUser} from "./features/auth/storage.js";
 
-function Brand({children}) {
-  return <main className="auth-shell"><section className="brand"><div><h1>Welcome to Liceum.ai</h1><p>A human-centered moderation platform that<br/> turns AI signals into clear, auditable decisions.</p></div><div className="symbol">✦</div><div className="globe"/></section><section className="auth-panel">{children}</section></main>;
+import { useState } from "react";
+import { readUser, saveUser } from "./features/auth/storage.js";
+
+import Login from "./pages/Login.jsx";
+import Signup from "./pages/Signup.jsx";
+import ForgotPassword from "./pages/ForgotPassword.jsx";
+
+import Projects from "./pages/Projects.jsx";
+import AccountSettings from "./pages/AccountSettings.jsx";
+import PostJob from "./pages/PostJob.jsx";
+
+import MyJobPosts from "./pages/MyJobPosts.jsx";
+import Offers from "./pages/Offers.jsx";
+import SearchTalent from "./pages/SearchTalent.jsx";
+import PastHires from "./pages/PastHires.jsx";
+import SavedFreelancers from "./pages/SavedFreelancers.jsx";
+import AllContracts from "./pages/AllContracts.jsx";
+import AdminProjects from "./pages/AdminProjects.jsx";
+import Charges from "./pages/Charges.jsx";
+import Transactions from "./pages/Transactions.jsx";
+import Inbox from "./pages/Inbox.jsx";
+
+function App() {
+  const [page, setPage] = useState("login");
+  const [user, setUser] = useState(null);
+  const [error, setError] = useState("");
+
+  const enter = (newUser) => {
+    setUser(newUser);
+    saveUser(newUser);
+    setPage("projects");
+    setError("");
+  };
+
+  const logout = () => {
+    setUser(null);
+    setPage("login");
+  };
+
+  const navigate = (nextPage) => {
+    setPage(nextPage);
+  };
+
+  const pageProps = {
+    user,
+    onNavigate: navigate,
+    onLogout: logout,
+  };
+
+  const authenticatedPages = {
+    "account-settings": <AccountSettings {...pageProps} />,
+    "post-job": <PostJob {...pageProps} />,
+    "my-job-posts": <MyJobPosts {...pageProps} />,
+    offers: <Offers {...pageProps} />,
+    "search-talent": <SearchTalent {...pageProps} />,
+    "past-hires": <PastHires {...pageProps} />,
+    "saved-freelancers": <SavedFreelancers {...pageProps} />,
+    "all-contracts": <AllContracts {...pageProps} />,
+    "admin-projects": <AdminProjects {...pageProps} />,
+    charges: <Charges {...pageProps} />,
+    transactions: <Transactions {...pageProps} />,
+    inbox: <Inbox {...pageProps} />,
+  };
+
+  if (page === "projects") {
+    return <Projects {...pageProps} />;
+  }
+
+  if (authenticatedPages[page]) {
+    return authenticatedPages[page];
+  }
+
+  if (page === "signup") {
+    return (
+      <Signup
+        onSignup={enter}
+        onLogin={() => {
+          setPage("login");
+          setError("");
+        }}
+        error={error}
+        setError={setError}
+      />
+    );
+  }
+
+  if (page === "forgot") {
+    return (
+      <ForgotPassword
+        onBack={() => setPage("login")}
+        onSuccess={() => setPage("check-email")}
+      />
+    );
+  }
+
+  if (page === "check-email") {
+    return (
+      <ForgotPassword
+        onBack={() => setPage("login")}
+        showSuccess
+      />
+    );
+  }
+
+  return (
+    <Login
+      onLogin={(email, password) => {
+        if (!email || !password) {
+          setError("Enter email and password.");
+          return;
+        }
+
+        const saved = readUser();
+
+        const loggedInUser =
+          saved?.email?.toLowerCase() === email.toLowerCase()
+            ? saved
+            : {
+                first: email.split("@")[0],
+                last: "Requester",
+                email,
+                role: "Requester",
+              };
+
+        enter(loggedInUser);
+      }}
+      onDemoLogin={enter}
+      onSignup={() => {
+        setPage("signup");
+        setError("");
+      }}
+      onForgot={() => {
+        setPage("forgot");
+        setError("");
+      }}
+      error={error}
+    />
+  );
 }
-function Field({label,children}) {return <label className="field"><span>{label}</span>{children}</label>}
-function App(){
- const [page,setPage]=useState("login"),[user,setUser]=useState(null),[error,setError]=useState(""),[modal,setModal]=useState(""),[resetEmail,setResetEmail]=useState("");
- const [login,setLogin]=useState({email:"",password:""});
- const [signup,setSignup]=useState({first:"",last:"",email:"",password:"",repeat:"",role:"Requester",country:"India"});
- const enter=(u)=>{setUser(u);setPage("projects");setError("")};
- const doLogin=(e)=>{e.preventDefault();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(login.email)||!login.password){setError("Enter a valid email address and password.");return}
- const saved=readUser();let u=saved&&saved.email.toLowerCase()===login.email.toLowerCase()?saved:{first:login.email.split("@")[0],last:"Requester",email:login.email,role:"Requester"};enter(u)};
- const doSignup=(e)=>{e.preventDefault();if(signup.password!==signup.repeat){setError("Passwords do not match.");return}if(signup.role!=="Requester"){setError("This prototype currently supports the Requester journey.");return}const u={first:signup.first,last:signup.last,email:signup.email,role:signup.role,country:signup.country,password:signup.password};saveUser(u);enter(u)};
- if(page==="projects") return <Projects user={user} logout={()=>{setUser(null);setPage("login")}}/>;
- return <Brand>{page==="login"?<form className="form" onSubmit={doLogin}><h2>Sign in to your account</h2>{error&&<p className="error">{error}</p>}<Field label="Email Address"><input type="email" required placeholder="your@email.com" value={login.email} onChange={e=>setLogin({...login,email:e.target.value})}/></Field><Field label="Password"><input type="password" required value={login.password} onChange={e=>setLogin({...login,password:e.target.value})}/></Field><a className="forgot" onClick={()=>{setPage("forgot");setError("")}}>Password forgotten?</a><button className="primary">Sign in with Email</button><div className="or">OR</div><button type="button" className="social" onClick={()=>setModal("google")}>🌐 &nbsp; Sign in with Google</button><button type="button" className="social" onClick={()=>setModal("apple")}>● &nbsp; Sign in with Apple</button><p className="switch">Do not have an account yet? <a onClick={()=>{setPage("signup");setError("")}}>Sign up</a></p></form>
- :page==="signup"?<form className="form" onSubmit={doSignup}><div className="two"><Field label="First Name *"><input required value={signup.first} onChange={e=>setSignup({...signup,first:e.target.value})} placeholder="Enter your first name"/></Field><Field label="Last Name *"><input required value={signup.last} onChange={e=>setSignup({...signup,last:e.target.value})} placeholder="Enter your last name"/></Field></div><Field label="Email Address *"><input type="email" required value={signup.email} onChange={e=>setSignup({...signup,email:e.target.value})} placeholder="your@email.com"/></Field><Field label="Password *"><input type="password" required value={signup.password} onChange={e=>setSignup({...signup,password:e.target.value})}/></Field><Field label="Repeat password *"><input type="password" required value={signup.repeat} onChange={e=>setSignup({...signup,repeat:e.target.value})}/></Field><div className="two"><Field label="Role *"><select value={signup.role} onChange={e=>setSignup({...signup,role:e.target.value})}><option>Requester</option><option>Worker</option></select></Field><Field label="Country *"><select value={signup.country} onChange={e=>setSignup({...signup,country:e.target.value})}><option>India</option><option>United States</option><option>United Kingdom</option><option>Canada</option><option>Australia</option></select></Field></div>{error&&<p className="error">{error}</p>}<button className="primary">Sign up with Email</button><div className="or">OR</div><button type="button" className="social" onClick={()=>setModal("google")}>🌐 &nbsp; Sign up with Google</button><button type="button" className="social" onClick={()=>setModal("apple")}>● &nbsp; Sign up with Apple</button><p className="switch">Already have an account? <a onClick={()=>{setPage("login");setError("")}}>Sign in</a></p></form>
- :page==="forgot"?<form className="form simple" onSubmit={e=>{e.preventDefault();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(resetEmail)){setError("Please enter a valid email address");return}setPage("check")}}><h2>Forgot your password?</h2><p className="muted">Enter your email address and we'll send you a link to reset your password.</p><Field label="Email Address"><input type="email" required placeholder="Enter your email address" value={resetEmail} onChange={e=>setResetEmail(e.target.value)}/></Field>{error&&<p className="error">{error}</p>}<button className="primary">Send Reset Link</button><p className="switch"><a onClick={()=>setPage("login")}>Back to Sign In</a></p></form>
- :<div className="form simple center"><div className="mail">✉</div><h2>Check your email</h2><p className="muted">We've sent a password reset link to your email address.</p><p>Please check your email and click the link to reset your password. The link will expire in 15 minutes.</p><button className="social" onClick={()=>setPage("login")}>← &nbsp; Back to Sign In</button></div>}
- {modal&&<div className="backdrop"><div className="modal"><h2>{modal==="google"?"Choose an account":"Apple Account"}</h2><p>Continue to liceum.ai using a demo account.</p><button className="account" onClick={()=>{setModal("");enter({first:"Jordan",last:"Davis",email:"jordan.davis@example.com",role:"Requester"})}}>Jordan Davis — jordan.davis@example.com</button><button className="social" onClick={()=>setModal("")}>Cancel</button><small>Demo only. No external OAuth is performed.</small></div></div>}
- </Brand>;
-}
-function Projects({user,logout}){
- const [tab,setTab]=useState("active"),[query,setQuery]=useState(""),[menu,setMenu]=useState("");
- const shown=useMemo(()=>projects.filter(p=>p.status===tab&&(`${p.title} ${p.description} ${p.skills.join(" ")}`).toLowerCase().includes(query.toLowerCase())),[tab,query]);
- return <div className="app"><header className="top"><b className="mini-logo">✦</b><nav><span>Find Freelancers⌄</span><span>My Projects⌄</span><span>Insights⌄</span><span>Inbox</span></nav><div className="grow"/><div className="talent">⌕ <input placeholder="Search talent"/> <b>Talent⌄</b></div><span className="bell">♟</span><button className="user" onClick={logout}><i>{(user.first?.[0]||"D")+(user.last?.[0]||"R")}</i>{user.email} ⌄</button></header><main className="projects"><div className="actions"><button className="post" onClick={()=>alert("Post a Job flow will be added as a new feature.")}>＋ &nbsp;Post a job</button></div><div className="search">⌕ <input placeholder="Search for a project" value={query} onChange={e=>setQuery(e.target.value)}/></div><div className="tabs"><button className={tab==="active"?"selected":""} onClick={()=>setTab("active")}>Active</button><button className={tab==="archived"?"selected":""} onClick={()=>setTab("archived")}>Archived</button></div>{shown.length?shown.map(p=><article className="project" key={p.id}><button className="dots" onClick={()=>setMenu(menu===p.id?"":p.id)}>⋮</button>{menu===p.id&&<div className="menu">View project<br/>Edit project<br/>Archive</div>}<small>{p.posted}</small><h2>{p.title}</h2><label className="status">{p.status==="active"?"OPEN":"ARCHIVED"}</label><div className="meta"><span>{p.type}</span><span>◢ &nbsp;{p.level}</span><strong>◆ &nbsp;Est. Budget: {p.budget}</strong></div><p className="desc">• &nbsp;{p.description}</p><a className="more" onClick={e=>e.currentTarget.previousSibling.classList.toggle("full")}>more</a><div className="tags">{p.skills.map(x=><span key={x}>{x}</span>)}</div></article>):<p className="empty">No projects found.</p>}</main><button className="help">?</button></div>
-}
+
 export default App;
