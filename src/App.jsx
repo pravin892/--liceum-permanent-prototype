@@ -21,7 +21,21 @@ import Charges from "./pages/Charges.jsx";
 import Transactions from "./pages/Transactions.jsx";
 import Inbox from "./pages/Inbox.jsx";
 
+import PreviewRouter from "./PreviewRouter.jsx";
+
 function App() {
+  const previewMatch = window.location.pathname.match(
+    /\/preview\/(BCM-\d+)\/?$/
+  );
+
+  if (previewMatch) {
+    return <PreviewRouter ticketId={previewMatch[1]} />;
+  }
+
+  return <AuthenticatedApp />;
+}
+
+function AuthenticatedApp() {
   const [page, setPage] = useState("login");
   const [user, setUser] = useState(null);
   const [error, setError] = useState("");
