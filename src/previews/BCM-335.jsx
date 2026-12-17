@@ -116,6 +116,9 @@ export default function Inbox({ user, onNavigate, onLogout }) {
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [attachmentError, setAttachmentError] = useState("");
+  const [uploadFailed, setUploadFailed] = useState(false);
+  const [uploadError, setUploadError] = useState("");
+  const failedOnceRef = useRef(new Set());
   const [showFilter, setShowFilter] = useState(false);
   const fileInputRef = useRef(null);
   const dragCounterRef = useRef(0);
@@ -129,8 +132,9 @@ export default function Inbox({ user, onNavigate, onLogout }) {
   ]);
 
   const getFileType = (file) => {
-    if (file.type.startsWith("image/")) return "image";
-    if (file.type.startsWith("video/")) return "video";
+    const extension = file.name.split(".").pop()?.toLowerCase();
+    if (file.type.startsWith("image/") || ["jpg", "jpeg", "png", "gif", "webp", "svg"].includes(extension)) return "image";
+    if (file.type.startsWith("video/") || ["mp4", "mov", "avi", "mkv", "webm"].includes(extension)) return "video";
     return "document";
   };
 
@@ -257,31 +261,65 @@ export default function Inbox({ user, onNavigate, onLogout }) {
     });
   };
 
+  const uploadSelectedAttachments = async () => {
+    if (!attachments.length) return [];
+
+    setUploading(true);
+    setUploadFailed(false);
+    setUploadError("");
+    setAttachmentError("");
+    setUploadProgress(0);
+
+    try {
+      // Prototype upload simulation. Replace this block with the Liceum/S3 upload API.
+      for (let progress = 10; progress <= 100; progress += 10) {
+        await new Promise((resolve) => setTimeout(resolve, 120));
+        setUploadProgress(progress);
+      }
+
+      // Demo-only failure path: a file named "upload-fail" fails once, so Retry can be tested.
+      const demoFailure = attachments.find((item) =>
+        item.name.toLowerCase().includes("upload-fail") && !failedOnceRef.current.has(item.id)
+      );
+      if (demoFailure) {
+        failedOnceRef.current.add(demoFailure.id);
+        throw new Error(`Could not upload ${demoFailure.name}. Please retry.`);
+      }
+
+      return attachments.map((item) => ({
+        id: item.id,
+        name: item.name,
+        size: item.size,
+        type: item.type,
+        previewUrl: item.previewUrl,
+      }));
+    } catch (error) {
+      setUploadFailed(true);
+      setUploadError(error.message || "Attachment upload failed. Please try again.");
+      return null;
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const sendMessage = async (event) => {
     event.preventDefault();
     if ((!message.trim() && !attachments.length) || uploading) return;
 
-    setAttachmentError("");
     let uploadedAttachments = [];
-
     if (attachments.length) {
-      setUploading(true);
-      setUploadProgress(0);
-      // Prototype-only upload simulation; connect this to the real upload API/S3 later.
-      for (let progress = 10; progress <= 100; progress += 10) {
-        await new Promise((resolve) => setTimeout(resolve, 100));
-        setUploadProgress(progress);
-      }
-      uploadedAttachments = attachments.map((item) => ({
-        id: item.id, name: item.name, size: item.size,
-        type: item.type, previewUrl: item.previewUrl
-      }));
-      setUploading(false);
+      const result = await uploadSelectedAttachments();
+      if (result === null) return;
+      uploadedAttachments = result;
     }
 
     const newMessage = {
-      id: Date.now(), type: "normal", text: message.trim(),
-      attachments: uploadedAttachments, date: "Today", incoming: false
+      id: Date.now(),
+      type: "normal",
+      text: message.trim(),
+      attachments: uploadedAttachments,
+      date: "Today",
+      incoming: false,
     };
     const summary = message.trim() || uploadedAttachments.map((item) => item.name).join(", ");
 
@@ -295,6 +333,33 @@ export default function Inbox({ user, onNavigate, onLogout }) {
     setMessage("");
     setAttachments([]);
     setUploadProgress(0);
+    setUploadFailed(false);
+    setUploadError("");
+  };
+
+  const retryUpload = async () => {
+    const result = await uploadSelectedAttachments();
+    if (result === null) return;
+
+    const newMessage = {
+      id: Date.now(),
+      type: "normal",
+      text: message.trim(),
+      attachments: result,
+      date: "Today",
+      incoming: false,
+    };
+    const summary = message.trim() || result.map((item) => item.name).join(", ");
+    setConversations((previous) => previous.map((conversation) =>
+      conversation.id === selectedId
+        ? { ...conversation, messages: [...conversation.messages, newMessage], lastMessage: summary, time: "Now" }
+        : conversation
+    ));
+    setMessage("");
+    setAttachments([]);
+    setUploadProgress(0);
+    setUploadFailed(false);
+    setUploadError("");
   };
 
   const handleAttachment = (event) => {
@@ -581,9 +646,15 @@ export default function Inbox({ user, onNavigate, onLogout }) {
                   )}
 
                   {uploading && (
-                    <div className="inbox-upload-progress">
+                    <div className="inbox-upload-progress" role="status" aria-live="polite">
                       <div><span>Uploading attachments...</span><strong>{uploadProgress}%</strong></div>
                       <div className="inbox-progress-track"><span style={{ width: `${uploadProgress}%` }} /></div>
+                    </div>
+                  )}
+                  {uploadFailed && (
+                    <div className="inbox-upload-failure" role="alert">
+                      <span>{uploadError || "Attachment upload failed. Please try again."}</span>
+                      <button type="button" onClick={retryUpload} disabled={uploading}>Retry upload</button>
                     </div>
                   )}
                   {attachmentError && <div className="inbox-attachment-error" role="alert">{attachmentError}</div>}
@@ -602,7 +673,7 @@ export default function Inbox({ user, onNavigate, onLogout }) {
                 <button type="button" className="inbox-attach-button"
                   onClick={() => fileInputRef.current?.click()} title="Attach files">♧</button>
                 <button type="submit" className="inbox-send-button" title="Send message"
-                  disabled={(!message.trim() && !attachments.length) || uploading}>➤</button>
+                  disabled={(!message.trim() && !attachments.length) || uploading || uploadFailed}>➤</button>
               </form>
             </>
           ) : (

@@ -143,3 +143,33 @@
   cursor: not-allowed;
   opacity: 0.45;
 }
+
+
+.inbox-upload-failure {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  color: #a32929;
+  background: #fff5f4;
+  border-top: 1px solid #f0d2cf;
+  font-size: 11px;
+}
+
+.inbox-upload-failure button {
+  flex: 0 0 auto;
+  border: 1px solid #c96b63;
+  border-radius: 6px;
+  padding: 5px 10px;
+  color: #9f3028;
+  background: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
+
+.inbox-upload-failure button:disabled {
+  opacity: .55;
+  cursor: wait;
+}
