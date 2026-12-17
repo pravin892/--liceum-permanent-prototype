@@ -1,67 +1,145 @@
+/* Inbox drag-and-drop attachments */
+.inbox-chat {
+  position: relative;
+  overflow: hidden;
+}
 
-.b335-shell{max-width:1440px;margin:0 auto;padding:34px 38px 22px;color:#202b3c;font-family:Inter,Arial,sans-serif}
-.b335-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px}
-.b335-eyebrow{font-size:11px;letter-spacing:1.5px;font-weight:800;color:#778398}
-.b335-top h1{font-size:27px;margin:8px 0 5px;letter-spacing:-.7px}
-.b335-top p{margin:0;color:#7b8798;font-size:14px}
-.b335-status{font-size:12px;background:#edf7f1;color:#27764a;padding:8px 12px;border-radius:20px;font-weight:700}
-.b335-chat{height:min(730px,calc(100vh - 220px));min-height:550px;background:#fff;border:1px solid #e6eaf0;border-radius:16px;box-shadow:0 8px 30px #24344a0b;display:flex;flex-direction:column;position:relative;overflow:hidden}
-.b335-chat-head{height:76px;flex-shrink:0;border-bottom:1px solid #edf0f4;display:flex;align-items:center;padding:0 24px;gap:12px}
-.b335-avatar{width:42px;height:42px;border-radius:50%;background:#e8eefc;color:#4565a6;display:grid;place-items:center;font-weight:800}
-.b335-chat-head>div:nth-child(2){display:flex;flex-direction:column;gap:4px}
-.b335-chat-head strong{font-size:14px;text-transform:capitalize}
-.b335-chat-head span{font-size:12px;color:#8993a2}
-.b335-chat-head .b335-online{margin-left:auto;color:#29965c;font-size:12px}
-.b335-messages{flex:1;overflow:auto;padding:25px 30px;display:flex;flex-direction:column;gap:15px;background:#fcfdff}
-.b335-day{text-align:center;color:#9aa3b1;font-size:10px;font-weight:800;letter-spacing:1px;margin-bottom:5px}
-.b335-message{max-width:min(70%,520px);display:flex;flex-direction:column;gap:5px}
-.b335-message.theirs{align-self:flex-start}
-.b335-message.mine{align-self:flex-end;align-items:flex-end}
-.b335-bubble{padding:12px 15px;border-radius:13px;background:#fff;border:1px solid #e9edf2;font-size:13px;line-height:1.5}
-.b335-message.mine .b335-bubble{background:#eef3ff;border-color:#e1e9ff}
-.b335-time{font-size:10px;color:#9aa3b1}
-.b335-compose-wrap{padding:15px 20px 12px;border-top:1px solid #edf0f4;background:#fff}
-.b335-composer{height:54px;border:1px solid #e1e6ed;border-radius:11px;display:flex;align-items:center;padding:5px 6px;gap:9px}
-.b335-attach{border:0;background:#f2f5f9;color:#65738a;width:38px;height:38px;border-radius:8px;font-size:24px;cursor:pointer}
-.b335-message-input{border:0;outline:0;flex:1;min-width:0;font-size:13px;color:#273449}
-.b335-send{border:0;border-radius:8px;padding:11px 17px;background:#293f73;color:#fff;font-weight:700;font-size:12px;cursor:pointer}
-.b335-send:disabled{opacity:.45;cursor:not-allowed}
-.b335-hint{font-size:10px;color:#a0a8b5;margin:9px 2px 0}
-.b335-preview-area{background:#f8faff;border:1px solid #e7edf7;border-radius:10px;padding:12px;margin-bottom:12px}
-.b335-preview-title{display:flex;justify-content:space-between;font-size:12px;margin-bottom:10px}
-.b335-preview-title span{color:#6f7e92}
-.b335-file-grid{display:flex;gap:9px;flex-wrap:wrap}
-.b335-file-card{width:190px;min-height:58px;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #e6ebf2;border-radius:8px;padding:7px;position:relative}
-.b335-file-card img,.b335-file-type{width:42px;height:42px;object-fit:cover;border-radius:6px;background:#edf2fb}
-.b335-file-type{display:grid;place-items:center;color:#536d9f;font-size:20px}
-.b335-file-info{min-width:0;display:flex;flex-direction:column;gap:4px;flex:1}
-.b335-file-info strong{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.b335-file-info small{font-size:9px;color:#8993a2}
-.b335-file-card button{align-self:flex-start;border:0;background:transparent;color:#8b95a3;font-size:18px;cursor:pointer}
-.b335-notice{font-size:11px;color:#9b5c22;margin:0 0 8px}
-.b335-progress{height:4px;background:#e6ebf5;border-radius:9px;margin-top:10px;overflow:hidden}
-.b335-progress span{display:block;width:72%;height:100%;background:#506fae;animation:b335-progress 1.1s ease-in-out infinite alternate}
-@keyframes b335-progress{from{width:12%}to{width:96%}}
-.b335-sent-file{display:flex;align-items:center;gap:10px;background:#f5f7fc;border:1px solid #e4e9f3;border-radius:9px;padding:10px 12px;min-width:220px}
-.b335-sent-file>span{font-size:20px;color:#526d9f}
-.b335-sent-file div{display:flex;flex-direction:column;gap:4px;min-width:0}
-.b335-sent-file strong{font-size:11px;overflow-wrap:anywhere}
-.b335-sent-file small{font-size:10px;color:#8a95a5}
-.b335-sent-file>b{margin-left:auto;color:#29965c}
-.b335-drop-overlay{position:absolute;inset:0;z-index:5;background:#eaf0ffed;border:3px dashed #5675b6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#2e477d}
-.b335-drop-overlay strong{font-size:20px}
-.b335-drop-overlay span{font-size:12px;color:#687995}
-.b335-drop-icon{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:#fff;font-size:30px}
-.b335-chat.is-dragging{outline:3px solid #5675b6}
-.b335-footer{display:flex;justify-content:space-between;color:#9aa3b1;font-size:10px;padding:12px 2px}
-@media(max-width:700px){
-.b335-shell{padding:20px 12px}
-.b335-top{gap:12px}
-.b335-top h1{font-size:21px}
-.b335-status{display:none}
-.b335-chat{height:calc(100vh - 190px);min-height:500px}
-.b335-messages{padding:18px 14px}
-.b335-compose-wrap{padding:10px}
-.b335-file-card{width:100%}
-.b335-footer{gap:8px;flex-direction:column}
+.inbox-drop-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: rgba(248, 247, 243, 0.94);
+  border: 2px dashed #6b8f71;
+  border-radius: 14px;
+  pointer-events: none;
+}
+
+.inbox-drop-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: var(--dark);
+  text-align: center;
+}
+
+.inbox-drop-message > span {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #e8f0e8;
+  color: #47734e;
+  font-size: 32px;
+}
+
+.inbox-drop-message strong { font-size: 17px; }
+.inbox-drop-message small { color: var(--muted); }
+
+.inbox-composer-main { flex: 1; min-width: 0; }
+
+.inbox-attachment-previews,
+.inbox-message-attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  padding: 10px 12px;
+}
+
+.inbox-attachment-preview,
+.inbox-sent-attachment {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 230px;
+  min-width: 150px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.inbox-attachment-preview img,
+.inbox-attachment-preview video,
+.inbox-sent-attachment img,
+.inbox-sent-attachment video {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: #f1f1f1;
+}
+
+.inbox-file-icon { font-size: 25px; }
+.inbox-attachment-file-info,
+.inbox-sent-file-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 3px;
+}
+
+.inbox-attachment-file-info strong,
+.inbox-sent-file-info strong {
+  overflow: hidden;
+  max-width: 145px;
+  color: var(--dark);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.inbox-attachment-file-info small,
+.inbox-sent-file-info small {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.inbox-remove-attachment {
+  align-self: flex-start;
+  border: 0;
+  background: transparent;
+  color: #a33;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.inbox-upload-progress { padding: 7px 12px; }
+.inbox-upload-progress > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.inbox-progress-track {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #e9e9e9;
+}
+
+.inbox-progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #638b69;
+  transition: width 0.15s ease;
+}
+
+.inbox-attachment-error {
+  padding: 7px 12px;
+  color: #a32929;
+  font-size: 11px;
+}
+
+.inbox-send-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
 }
