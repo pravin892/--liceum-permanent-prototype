@@ -110,9 +110,104 @@ export default function Inbox({ user, onNavigate, onLogout }) {
   const [activeFilter, setActiveFilter] = useState("All");
   const [search, setSearch] = useState("");
   const [message, setMessage] = useState("");
-  const [attachment, setAttachment] = useState(null);
+  const [attachments, setAttachments] = useState([]);
+  const [isDragging, setIsDragging] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [attachmentError, setAttachmentError] = useState("");
   const [showFilter, setShowFilter] = useState(false);
   const fileInputRef = useRef(null);
+  const dragCounterRef = useRef(0);
+
+  const MAX_FILE_SIZE = 25 * 1024 * 1024;
+  const ALLOWED_EXTENSIONS = new Set([
+    "jpg", "jpeg", "png", "gif", "webp", "svg",
+    "mp4", "mov", "avi", "mkv", "webm",
+    "pdf", "doc", "docx", "txt", "rtf",
+    "xls", "xlsx", "csv", "ppt", "pptx"
+  ]);
+
+  const getFileType = (file) => {
+    if (file.type.startsWith("image/")) return "image";
+    if (file.type.startsWith("video/")) return "video";
+    return "document";
+  };
+
+  const addFiles = (fileList) => {
+    const incomingFiles = Array.from(fileList || []);
+    if (!incomingFiles.length) return;
+
+    const accepted = [];
+    const errors = [];
+
+    incomingFiles.forEach((file) => {
+      const extension = file.name.split(".").pop()?.toLowerCase();
+      if (!extension || !ALLOWED_EXTENSIONS.has(extension)) {
+        errors.push(`${file.name}: unsupported file format`);
+      } else if (file.size > MAX_FILE_SIZE) {
+        errors.push(`${file.name}: file exceeds 25 MB`);
+      } else {
+        accepted.push({
+          id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+          file,
+          name: file.name,
+          size: file.size,
+          type: getFileType(file),
+          previewUrl: file.type.startsWith("image/") || file.type.startsWith("video/")
+            ? URL.createObjectURL(file)
+            : null
+        });
+      }
+    });
+
+    if (accepted.length) {
+      setAttachments((previous) => [...previous, ...accepted]);
+    }
+    setAttachmentError(errors.join(" • "));
+  };
+
+  const removeAttachment = (id) => {
+    setAttachments((previous) => {
+      const item = previous.find((attachmentItem) => attachmentItem.id === id);
+      if (item?.previewUrl) URL.revokeObjectURL(item.previewUrl);
+      return previous.filter((attachmentItem) => attachmentItem.id !== id);
+    });
+  };
+
+  const formatFileSize = (bytes) => {
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  };
+
+  const handleDragEnter = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    dragCounterRef.current += 1;
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    dragCounterRef.current -= 1;
+    if (dragCounterRef.current <= 0) {
+      dragCounterRef.current = 0;
+      setIsDragging(false);
+    }
+  };
+
+  const handleDragOver = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+  };
+
+  const handleDrop = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    dragCounterRef.current = 0;
+    setIsDragging(false);
+    addFiles(event.dataTransfer.files);
+  };
 
   const selectedConversation = conversations.find(
     (conversation) => conversation.id === selectedId
@@ -161,39 +256,48 @@ export default function Inbox({ user, onNavigate, onLogout }) {
     });
   };
 
-  const sendMessage = (event) => {
+  const sendMessage = async (event) => {
     event.preventDefault();
+    if ((!message.trim() && !attachments.length) || uploading) return;
 
-    if (!message.trim() && !attachment) return;
+    setAttachmentError("");
+    let uploadedAttachments = [];
+
+    if (attachments.length) {
+      setUploading(true);
+      setUploadProgress(0);
+      // Prototype-only upload simulation; connect this to the real upload API/S3 later.
+      for (let progress = 10; progress <= 100; progress += 10) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        setUploadProgress(progress);
+      }
+      uploadedAttachments = attachments.map((item) => ({
+        id: item.id, name: item.name, size: item.size,
+        type: item.type, previewUrl: item.previewUrl
+      }));
+      setUploading(false);
+    }
 
     const newMessage = {
-      id: Date.now(),
-      type: "normal",
-      text: message.trim() || `Attachment: ${attachment.name}`,
-      date: "Today",
-      incoming: false,
+      id: Date.now(), type: "normal", text: message.trim(),
+      attachments: uploadedAttachments, date: "Today", incoming: false
     };
+    const summary = message.trim() || uploadedAttachments.map((item) => item.name).join(", ");
 
     setConversations((previous) =>
       previous.map((conversation) =>
         conversation.id === selectedId
-          ? {
-              ...conversation,
-              messages: [...conversation.messages, newMessage],
-              lastMessage: newMessage.text,
-              time: "Now",
-            }
+          ? { ...conversation, messages: [...conversation.messages, newMessage], lastMessage: summary, time: "Now" }
           : conversation
       )
     );
-
     setMessage("");
-    setAttachment(null);
+    setAttachments([]);
+    setUploadProgress(0);
   };
 
   const handleAttachment = (event) => {
-    const file = event.target.files?.[0];
-    if (file) setAttachment(file);
+    addFiles(event.target.files);
     event.target.value = "";
   };
 
@@ -336,7 +440,22 @@ export default function Inbox({ user, onNavigate, onLogout }) {
         </aside>
 
         {/* CENTER: CHAT */}
-        <section className="inbox-chat">
+        <section
+          className={`inbox-chat ${isDragging ? "inbox-chat-dragging" : ""}`}
+          onDragEnter={handleDragEnter}
+          onDragLeave={handleDragLeave}
+          onDragOver={handleDragOver}
+          onDrop={handleDrop}
+        >
+          {isDragging && (
+            <div className="inbox-drop-overlay">
+              <div className="inbox-drop-message">
+                <span>＋</span>
+                <strong>Drop files here to attach</strong>
+                <small>Images, videos and documents · Up to 25 MB each</small>
+              </div>
+            </div>
+          )}
           {selectedConversation ? (
             <>
               <div className="inbox-chat-header">
@@ -374,7 +493,7 @@ export default function Inbox({ user, onNavigate, onLogout }) {
                     <div className="inbox-message-content">
                       {item.type === "tracked" ? (
                         <div className="inbox-message-bubble tracked">
-                          <strong>⏱ **Time Tracked**</strong>
+                          <strong>⏱ Time Tracked</strong>
                           <p>Hours: {item.hours}</p>
                           <p>Date: {item.trackedDate}</p>
                           <p>Description: {item.description}</p>
@@ -406,6 +525,26 @@ export default function Inbox({ user, onNavigate, onLogout }) {
                         </div>
                       )}
 
+                      {item.attachments?.length > 0 && (
+                        <div className="inbox-message-attachments">
+                          {item.attachments.map((file) => (
+                            <div className="inbox-sent-attachment" key={file.id}>
+                              {file.type === "image" && file.previewUrl ? (
+                                <img src={file.previewUrl} alt={file.name} />
+                              ) : file.type === "video" && file.previewUrl ? (
+                                <video src={file.previewUrl} controls />
+                              ) : (
+                                <span className="inbox-file-icon">📄</span>
+                              )}
+                              <span className="inbox-sent-file-info">
+                                <strong>{file.name}</strong>
+                                <small>{formatFileSize(file.size)}</small>
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
                       <div className="inbox-message-meta">
                         {item.date}
                         {!item.incoming && <span> ✓✓</span>}
@@ -416,57 +555,53 @@ export default function Inbox({ user, onNavigate, onLogout }) {
               </div>
 
               <form className="inbox-composer" onSubmit={sendMessage}>
-                <div className="inbox-composer-input">
-                  {attachment && (
-                    <div className="inbox-attachment-chip">
-                      {attachment.name}
-                      <button
-                        type="button"
-                        onClick={() => setAttachment(null)}
-                      >
-                        ×
-                      </button>
+                <div className="inbox-composer-main">
+                  {attachments.length > 0 && (
+                    <div className="inbox-attachment-previews">
+                      {attachments.map((item) => (
+                        <div className="inbox-attachment-preview" key={item.id}>
+                          {item.type === "image" && item.previewUrl ? (
+                            <img src={item.previewUrl} alt={item.name} />
+                          ) : item.type === "video" && item.previewUrl ? (
+                            <video src={item.previewUrl} />
+                          ) : (
+                            <span className="inbox-file-icon">📄</span>
+                          )}
+                          <span className="inbox-attachment-file-info">
+                            <strong title={item.name}>{item.name}</strong>
+                            <small>{formatFileSize(item.size)}</small>
+                          </span>
+                          <button type="button" className="inbox-remove-attachment"
+                            onClick={() => removeAttachment(item.id)} disabled={uploading}
+                            aria-label={`Remove ${item.name}`}>×</button>
+                        </div>
+                      ))}
                     </div>
                   )}
-                  <input
-                    value={message}
-                    onChange={(event) => setMessage(event.target.value)}
-                    placeholder="Type message here"
-                  />
-                  <button
-                    type="button"
-                    className="inbox-emoji-button"
-                    onClick={() => setMessage((value) => value + " 😊")}
-                    title="Add emoji"
-                  >
-                    ☺
-                  </button>
+
+                  {uploading && (
+                    <div className="inbox-upload-progress">
+                      <div><span>Uploading attachments...</span><strong>{uploadProgress}%</strong></div>
+                      <div className="inbox-progress-track"><span style={{ width: `${uploadProgress}%` }} /></div>
+                    </div>
+                  )}
+                  {attachmentError && <div className="inbox-attachment-error" role="alert">{attachmentError}</div>}
+
+                  <div className="inbox-composer-input">
+                    <input value={message} onChange={(event) => setMessage(event.target.value)}
+                      placeholder="Type message here or drop files into this chat" />
+                    <button type="button" className="inbox-emoji-button"
+                      onClick={() => setMessage((value) => value + " 😊")} title="Add emoji">☺</button>
+                  </div>
                 </div>
 
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  hidden
-                  onChange={handleAttachment}
-                />
-
-                <button
-                  type="button"
-                  className="inbox-attach-button"
-                  onClick={() => fileInputRef.current?.click()}
-                  title="Attach file"
-                >
-                  ♧
-                </button>
-
-                <button
-                  type="submit"
-                  className="inbox-send-button"
-                  title="Send message"
-                  disabled={!message.trim() && !attachment}
-                >
-                  ➤
-                </button>
+                <input ref={fileInputRef} type="file" hidden multiple
+                  accept="image/*,video/*,.pdf,.doc,.docx,.txt,.rtf,.xls,.xlsx,.csv,.ppt,.pptx"
+                  onChange={handleAttachment} />
+                <button type="button" className="inbox-attach-button"
+                  onClick={() => fileInputRef.current?.click()} title="Attach files">♧</button>
+                <button type="submit" className="inbox-send-button" title="Send message"
+                  disabled={(!message.trim() && !attachments.length) || uploading}>➤</button>
               </form>
             </>
           ) : (
