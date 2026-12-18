@@ -384,3 +384,20 @@
 .bcm338-pin-limit { margin:5px 0 7px; padding:7px 9px; border-radius:6px; background:#fff3e6; color:#9a571c; font-size:11px; }
 .bcm338-message-actions button:disabled { opacity:.42; cursor:not-allowed; }
 .bcm338-message-highlight .inbox-message-bubble { outline:2px solid #d6a642; box-shadow:0 0 0 4px rgba(214,166,66,.16); transition:outline .2s ease,box-shadow .2s ease; }
+
+/* Keep Pin/Unpin visible beside the Teams-style reaction controls */
+.bcm336-quick-reactions .bcm338-inline-pin {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 28px;
+  margin-left: 2px;
+  border: 0;
+  border-left: 1px solid #e6e8eb;
+  border-radius: 0 16px 16px 0;
+  background: transparent;
+  cursor: pointer;
+  font-size: 16px;
+}
+.bcm336-quick-reactions .bcm338-inline-pin:hover { background: #f0f2f4; }
+.bcm336-quick-reactions .bcm338-inline-pin:disabled { opacity: .35; cursor: not-allowed; }

@@ -680,9 +680,6 @@ export default function Inbox({ user, onNavigate, onLogout }) {
                     )}
 
                     <div className="inbox-message-content">
-                      <div className="bcm338-message-actions">
-                        <button type="button" disabled={!isPinned(selectedId, item.id) && currentConversationPinCount >= MAX_PINNED_MESSAGES} title={isPinned(selectedId, item.id) ? "Unpin message" : currentConversationPinCount >= MAX_PINNED_MESSAGES ? "Maximum of 10 pinned messages reached" : "Pin message"} onClick={() => togglePinMessage(item)}>{isPinned(selectedId, item.id) ? "📌 Unpin" : "📌 Pin"}</button>
-                      </div>
                       {item.type === "tracked" ? (
                         <div className="inbox-message-bubble tracked">
                           <strong>⏱ Time Tracked</strong>
@@ -723,6 +720,13 @@ export default function Inbox({ user, onNavigate, onLogout }) {
                             <button type="button" key={emoji} onClick={() => toggleMessageReaction(item.id, emoji)} aria-label={`React ${emoji}`} title={`React ${emoji}`}>{emoji}</button>
                           ))}
                           <button type="button" className="bcm336-more-reactions" aria-label="More emojis" title="More emojis" onClick={() => setActiveReactionMessage(activeReactionMessage === item.id ? null : item.id)}>☻<span>+</span></button>
+                          <button
+                            type="button"
+                            className="bcm338-inline-pin"
+                            disabled={!isPinned(selectedId, item.id) && currentConversationPinCount >= MAX_PINNED_MESSAGES}
+                            title={isPinned(selectedId, item.id) ? "Unpin message" : currentConversationPinCount >= MAX_PINNED_MESSAGES ? "Maximum of 10 pinned messages reached" : "Pin message"}
+                            onClick={() => togglePinMessage(item)}
+                          >{isPinned(selectedId, item.id) ? "📌" : "📍"}</button>
                         </div>
                         {activeReactionMessage === item.id && (
                           <div className="bcm336-emoji-picker" onMouseEnter={() => setActiveReactionMessage(item.id)}>
