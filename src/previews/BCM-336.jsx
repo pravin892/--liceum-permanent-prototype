@@ -106,6 +106,7 @@ const initialConversations = [
 ];
 
 const REACTION_EMOJIS = ["👍", "❤️", "😂", "👏", "😊"];
+const EMOJI_PICKER_ITEMS = ["😀", "😃", "😄", "😁", "😆", "😅", "🤣", "😂", "🙂", "🙃", "😉", "😊", "😍", "🥰", "😘", "😎", "🤩", "🥳", "😭", "😮", "😡", "🤔", "🙏", "👏", "🙌", "👍", "👎", "❤️", "💔", "🔥", "🎉", "💯", "👀", "✅", "✨", "🚀"];
 const REACTION_STORAGE_KEY = "liceum-bcm336-message-reactions-v1";
 const initialReactions = {
   "1-1": [{ emoji: "👍", users: ["arun", "pravin"] }, { emoji: "👏", users: ["sneha"] }],
@@ -122,6 +123,7 @@ export default function Inbox({ user, onNavigate, onLogout }) {
     } catch { return initialReactions; }
   });
   const [activeReactionMessage, setActiveReactionMessage] = useState(null);
+  const [emojiSearch, setEmojiSearch] = useState("");
   const [reactionNotice, setReactionNotice] = useState("");
   const currentUserId = user?.id || user?.email || "pravin";
 
@@ -656,20 +658,24 @@ export default function Inbox({ user, onNavigate, onLogout }) {
                         </div>
                       )}
 
-                      <div className="bcm336-reaction-toolbar" onMouseLeave={() => setActiveReactionMessage(null)}>
-                        <button
-                          type="button"
-                          className="bcm336-add-reaction"
-                          aria-label="Add reaction"
-                          title="Add reaction"
-                          onClick={() => setActiveReactionMessage(activeReactionMessage === item.id ? null : item.id)}
-                        >☺</button>
+                      <div className="bcm336-reaction-toolbar" onMouseLeave={() => { setActiveReactionMessage(null); setEmojiSearch(""); }}>
+                        <div className="bcm336-quick-reactions">
+                          {REACTION_EMOJIS.map((emoji) => (
+                            <button type="button" key={emoji} onClick={() => toggleMessageReaction(item.id, emoji)} aria-label={`React ${emoji}`} title={`React ${emoji}`}>{emoji}</button>
+                          ))}
+                          <button type="button" className="bcm336-more-reactions" aria-label="More emojis" title="More emojis" onClick={() => setActiveReactionMessage(activeReactionMessage === item.id ? null : item.id)}>☻<span>+</span></button>
+                        </div>
                         {activeReactionMessage === item.id && (
-                          <div className="bcm336-emoji-picker">
-                            {REACTION_EMOJIS.map((emoji) => (
-                              <button type="button" key={emoji} onClick={() => toggleMessageReaction(item.id, emoji)} aria-label={`React ${emoji}`}>{emoji}</button>
-                            ))}
-                            <button type="button" className="bcm336-simulate-reaction" onClick={() => simulateParticipantReaction(item.id)} title="Simulate another participant">+ teammate</button>
+                          <div className="bcm336-emoji-picker" onMouseEnter={() => setActiveReactionMessage(item.id)}>
+                            <div className="bcm336-emoji-search"><span>⌕</span><input value={emojiSearch} onChange={(event) => setEmojiSearch(event.target.value)} placeholder="Find an emoji" autoFocus /><span>☻</span></div>
+                            <div className="bcm336-emoji-section-title">{emojiSearch ? "Results" : "Recent"}</div>
+                            <div className="bcm336-emoji-grid">
+                              {EMOJI_PICKER_ITEMS.filter((emoji) => !emojiSearch || emoji.includes(emojiSearch)).map((emoji, index) => (
+                                <button type="button" key={`${emoji}-${index}`} onClick={() => toggleMessageReaction(item.id, emoji)} aria-label={`React ${emoji}`}>{emoji}</button>
+                              ))}
+                            </div>
+                            <div className="bcm336-emoji-categories"><span>◷</span><span>☺</span><span>♧</span><span>♙</span><span>♡</span><span>⚽</span><span>♬</span><span>✿</span></div>
+                            <button type="button" className="bcm336-simulate-reaction" onClick={() => simulateParticipantReaction(item.id)}>+ teammate (demo)</button>
                           </div>
                         )}
                       </div>
