@@ -314,8 +314,13 @@ a {
   text-align: left;
   background: white;
   border: 1px solid #eee;
+  border-radius: 8px;
   margin: 12px 0;
+  cursor: pointer;
+  line-height: 1.55;
 }
+.account:hover { border-color: #aaa; background: #fafbf8; }
+.account strong { color: #087e5b; }
 
 /* =========================================
    MAIN APPLICATION HEADER
@@ -6582,4 +6587,25 @@ a {
 .inbox-send-button:disabled {
   cursor: not-allowed;
   opacity: 0.45;
+}
+
+/* Worker account navigation and job discovery */
+.worker-projects-page { max-width: 1225px; }
+.worker-search-row { display: grid; grid-template-columns: minmax(260px, 1fr) 170px 100px; gap: 12px; align-items: center; margin-bottom: 28px; }
+.worker-search-row .search { margin: 0; }
+.worker-sort, .worker-filter { height: 44px; border: 1px solid #dfe3dc; border-radius: 9px; background: #fff; color: #252525; padding: 0 13px; font: inherit; }
+.worker-filter { cursor: pointer; font-weight: 600; }
+.worker-job-card { position: relative; min-height: 245px; padding-right: 150px; }
+.worker-job-card h3 { margin: 10px 0 6px; font-size: 15px; color: #727984; }
+.worker-job-card .desc { margin-top: 9px; }
+.worker-job-actions { position: absolute; right: 32px; top: 32px; display: flex; gap: 24px; }
+.worker-job-actions button { border: 0; background: transparent; font-size: 24px; cursor: pointer; color: #16191c; }
+.worker-job-actions button.liked { color: #e95b60; }
+.worker-hired-badge { display: inline-block; margin-top: 10px; padding: 4px 10px; border-radius: 7px; color: #24528a; background: #e4efff; border: 1px solid #c6dcfa; font-size: 12px; font-weight: 600; }
+@media (max-width: 700px) {
+  .worker-search-row { grid-template-columns: 1fr 1fr; }
+  .worker-search-row .search { grid-column: 1 / -1; }
+  .worker-job-card { padding-right: 20px; }
+  .worker-job-actions { right: 18px; top: 18px; }
+  .worker-job-card > small, .worker-job-card > h2 { max-width: calc(100% - 90px); }
 }

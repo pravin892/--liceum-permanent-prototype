@@ -9,7 +9,13 @@ export default function Header({
 }) {
   const [activeMenu, setActiveMenu] = useState("");
 
-  const menus = {
+  const isWorker = user?.role === "Worker";
+
+  const menus = isWorker ? {
+    projects: [["Projects", "projects"], ["Bids", "worker-bids"]],
+    contracts: [["Active Contracts", "worker-active-contracts"], ["Contract History", "worker-contract-history"]],
+    financials: [["Financial Summary", "worker-financial-summary"], ["Transaction History", "worker-transaction-history"]],
+  } : {
     freelancers: [
       ["My Job Posts", "my-job-posts"],
       ["Offers", "offers"],
@@ -71,9 +77,19 @@ export default function Header({
       </button>
 
       <nav className="main-nav">
-        {renderMenu("Find Freelancers", "freelancers")}
-        {renderMenu("My Projects", "projects")}
-        {renderMenu("Insights", "insights")}
+        {isWorker ? (
+          <>
+            {renderMenu("Projects", "projects")}
+            {renderMenu("Contracts", "contracts")}
+            {renderMenu("Financials", "financials")}
+          </>
+        ) : (
+          <>
+            {renderMenu("Find Freelancers", "freelancers")}
+            {renderMenu("My Projects", "projects")}
+            {renderMenu("Insights", "insights")}
+          </>
+        )}
 
         <button
           className="nav-item no-chevron"
@@ -87,10 +103,9 @@ export default function Header({
 
       <div className="talent">
         <span className="search-icon">⌕</span>
-        <input placeholder="Search talent" />
+        <input placeholder={isWorker ? "Search projects" : "Search talent"} />
         <select aria-label="Search category">
-          <option>Talent</option>
-          <option>Projects</option>
+          {isWorker ? <option>Projects</option> : <><option>Talent</option><option>Projects</option></>}
         </select>
       </div>
 

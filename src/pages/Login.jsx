@@ -33,13 +33,10 @@ export default function Login({
   const [password, setPassword] = useState("");
   const [modal, setModal] = useState("");
 
-  const demoUser = {
-    first: "Jordan",
-    last: "Davis",
-    email: "jordan.davis@example.com",
-    role: "Requester",
-    country: "United States"
-  };
+  const demoAccounts = [
+    { first: "Requester", last: "Account", email: "requester@demo.com", role: "Requester", country: "United States" },
+    { first: "Worker", last: "Account", email: "worker@demo.com", role: "Worker", country: "India" },
+  ];
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -115,17 +112,21 @@ export default function Login({
                 : "Apple Account"}
             </h2>
 
-            <p>Continue using a demo account.</p>
+            <p>Choose which Liceum demo profile you want to open.</p>
 
-            <button
-              className="account"
-              onClick={() => {
-                setModal("");
-                onDemoLogin(demoUser);
-              }}
-            >
-              Jordan Davis — jordan.davis@example.com
-            </button>
+            {demoAccounts.map((account) => (
+              <button
+                className="account"
+                key={account.role}
+                onClick={() => {
+                  setModal("");
+                  onDemoLogin(account);
+                }}
+              >
+                <strong>{account.role} Account</strong><br />
+                {account.email}
+              </button>
+            ))}
 
             <button
               className="social"

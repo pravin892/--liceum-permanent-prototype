@@ -20,6 +20,12 @@ import AdminProjects from "./pages/AdminProjects.jsx";
 import Charges from "./pages/Charges.jsx";
 import Transactions from "./pages/Transactions.jsx";
 import Inbox from "./pages/Inbox.jsx";
+import WorkerProjects from "./pages/WorkerProjects.jsx";
+import WorkerBids from "./pages/WorkerBids.jsx";
+import WorkerActiveContracts from "./pages/WorkerActiveContracts.jsx";
+import WorkerContractHistory from "./pages/WorkerContractHistory.jsx";
+import WorkerFinancialSummary from "./pages/WorkerFinancialSummary.jsx";
+import WorkerTransactionHistory from "./pages/WorkerTransactionHistory.jsx";
 
 import PreviewRouter from "./PreviewRouter.jsx";
 
@@ -62,6 +68,16 @@ function AuthenticatedApp() {
     onLogout: logout,
   };
 
+  const isWorker = user?.role === "Worker";
+
+  const workerPages = {
+    "worker-bids": <WorkerBids {...pageProps} />,
+    "worker-active-contracts": <WorkerActiveContracts {...pageProps} />,
+    "worker-contract-history": <WorkerContractHistory {...pageProps} />,
+    "worker-financial-summary": <WorkerFinancialSummary {...pageProps} />,
+    "worker-transaction-history": <WorkerTransactionHistory {...pageProps} />,
+  };
+
   const authenticatedPages = {
     "account-settings": <AccountSettings {...pageProps} />,
     "post-job": <PostJob {...pageProps} />,
@@ -77,9 +93,15 @@ function AuthenticatedApp() {
     inbox: <Inbox {...pageProps} />,
   };
 
+  if (isWorker && page === "projects") {
+    return <WorkerProjects {...pageProps} />;
+  }
+
   if (page === "projects") {
     return <Projects {...pageProps} />;
   }
+
+  if (isWorker && workerPages[page]) return workerPages[page];
 
   if (authenticatedPages[page]) {
     return authenticatedPages[page];
@@ -127,15 +149,13 @@ function AuthenticatedApp() {
 
         const saved = readUser();
 
+        const normalizedEmail = email.toLowerCase();
         const loggedInUser =
-          saved?.email?.toLowerCase() === email.toLowerCase()
+          saved?.email?.toLowerCase() === normalizedEmail
             ? saved
-            : {
-                first: email.split("@")[0],
-                last: "Requester",
-                email,
-                role: "Requester",
-              };
+            : normalizedEmail === "worker@demo.com"
+              ? { first: "Worker", last: "Account", email, role: "Worker", country: "India" }
+              : { first: "Requester", last: "Account", email, role: "Requester" };
 
         enter(loggedInUser);
       }}
