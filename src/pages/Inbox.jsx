@@ -49,6 +49,27 @@ const initialConversations = [
         date: "Sep 29",
         incoming: true,
       },
+      {
+  id: 5,
+  type: "normal",
+  text: "Hello, how are you?",
+  date: "Today",
+  incoming: true,
+},
+{
+  id: 6,
+  type: "normal",
+  text: "Can we schedule a quick meeting?",
+  date: "Today",
+  incoming: true,
+},
+{
+  id: 7,
+  type: "normal",
+  text: "Thank you for the update.",
+  date: "Today",
+  incoming: true,
+},
     ],
   },
   {
