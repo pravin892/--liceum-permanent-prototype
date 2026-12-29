@@ -3,7 +3,7 @@ import { useMemo, useRef, useState } from "react";
 import Header from "../components/Header.jsx";
 
 
-const initialConversations = [
+export const initialConversations = [
   {
     id: 1,
     name: "arun shinde",
@@ -49,27 +49,6 @@ const initialConversations = [
         date: "Sep 29",
         incoming: true,
       },
-      {
-  id: 5,
-  type: "normal",
-  text: "Hello, how are you?",
-  date: "Today",
-  incoming: true,
-},
-{
-  id: 6,
-  type: "normal",
-  text: "Can we schedule a quick meeting?",
-  date: "Today",
-  incoming: true,
-},
-{
-  id: 7,
-  type: "normal",
-  text: "Thank you for the update.",
-  date: "Today",
-  incoming: true,
-},
     ],
   },
   {
@@ -125,8 +104,16 @@ const initialConversations = [
   },
 ];
 
-export default function Inbox({ user, onNavigate, onLogout }) {
-  const [conversations, setConversations] = useState(initialConversations);
+export default function Inbox({
+  user,
+  onNavigate,
+  onLogout,
+  sharedConversations,
+  onSharedConversationsChange,
+}) {
+  const [localConversations, setLocalConversations] = useState(initialConversations);
+  const conversations = sharedConversations ?? localConversations;
+  const setConversations = onSharedConversationsChange ?? setLocalConversations;
   const [selectedId, setSelectedId] = useState(1);
   const [activeFilter, setActiveFilter] = useState("All");
   const [search, setSearch] = useState("");
@@ -230,6 +217,11 @@ export default function Inbox({ user, onNavigate, onLogout }) {
     addFiles(event.dataTransfer.files);
   };
 
+  const isIncomingMessage = (item) =>
+    item.senderRole
+      ? item.senderRole !== user?.role
+      : Boolean(item.incoming);
+
   const selectedConversation = conversations.find(
     (conversation) => conversation.id === selectedId
   );
@@ -300,8 +292,13 @@ export default function Inbox({ user, onNavigate, onLogout }) {
     }
 
     const newMessage = {
-      id: Date.now(), type: "normal", text: message.trim(),
-      attachments: uploadedAttachments, date: "Today", incoming: false
+      id: Date.now(),
+      type: "normal",
+      text: message.trim(),
+      attachments: uploadedAttachments,
+      date: "Today",
+      incoming: false,
+      senderRole: user?.role || "Requester",
     };
     const summary = message.trim() || uploadedAttachments.map((item) => item.name).join(", ");
 
@@ -502,10 +499,10 @@ export default function Inbox({ user, onNavigate, onLogout }) {
                   <div
                     key={item.id}
                     className={`inbox-message-row ${
-                      item.incoming ? "incoming" : "outgoing"
+                      isIncomingMessage(item) ? "incoming" : "outgoing"
                     }`}
                   >
-                    {item.incoming && (
+                    {isIncomingMessage(item) && (
                       <span className="inbox-message-avatar">
                         {selectedConversation.initials}
                       </span>
@@ -545,7 +542,7 @@ export default function Inbox({ user, onNavigate, onLogout }) {
                           {item.text}
                         </div>
                       )}
-                      {item.incoming && item.type !== "tracked" && item.type !== "link" && (
+                      {isIncomingMessage(item) && item.type !== "tracked" && item.type !== "link" && (
   <SmartReplySuggestions
     message={item.text}
     onSelect={(reply) => setMessage(reply)}
@@ -573,7 +570,7 @@ export default function Inbox({ user, onNavigate, onLogout }) {
 
                       <div className="inbox-message-meta">
                         {item.date}
-                        {!item.incoming && <span> ✓✓</span>}
+                        {!isIncomingMessage(item) && <span> ✓✓</span>}
                       </div>
                     </div>
                   </div>
