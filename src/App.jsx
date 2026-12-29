@@ -72,11 +72,13 @@ function AuthenticatedApp() {
 
   const isWorker = user?.role === "Worker";
 
-  // Worker-specific pages
+  // Worker dashboard pages
   const workerPages = {
     "account-settings": (
       <WorkerAccountSettings {...pageProps} />
     ),
+
+    inbox: <Inbox {...pageProps} />,
 
     "worker-bids": <WorkerBids {...pageProps} />,
 
@@ -97,11 +99,13 @@ function AuthenticatedApp() {
     ),
   };
 
-  // Requester-specific pages
+  // Requester dashboard pages
   const requesterPages = {
     "account-settings": (
       <AccountSettings {...pageProps} />
     ),
+
+    inbox: <Inbox {...pageProps} />,
 
     "post-job": <PostJob {...pageProps} />,
     "my-job-posts": <MyJobPosts {...pageProps} />,
@@ -113,15 +117,14 @@ function AuthenticatedApp() {
     "admin-projects": <AdminProjects {...pageProps} />,
     charges: <Charges {...pageProps} />,
     transactions: <Transactions {...pageProps} />,
-    inbox: <Inbox {...pageProps} />,
   };
 
-  // Worker dashboard
+  // Worker dashboard home
   if (isWorker && page === "projects") {
     return <WorkerProjects {...pageProps} />;
   }
 
-  // Requester dashboard
+  // Requester dashboard home
   if (!isWorker && page === "projects") {
     return <Projects {...pageProps} />;
   }

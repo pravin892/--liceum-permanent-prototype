@@ -1,4 +1,4 @@
-
+import SmartReplySuggestions from "../components/SmartReplySuggestions.jsx";
 import { useMemo, useRef, useState } from "react";
 import Header from "../components/Header.jsx";
 
@@ -524,7 +524,12 @@ export default function Inbox({ user, onNavigate, onLogout }) {
                           {item.text}
                         </div>
                       )}
-
+                      {item.incoming && item.type !== "tracked" && item.type !== "link" && (
+  <SmartReplySuggestions
+    message={item.text}
+    onSelect={(reply) => setMessage(reply)}
+  />
+)}
                       {item.attachments?.length > 0 && (
                         <div className="inbox-message-attachments">
                           {item.attachments.map((file) => (
@@ -586,7 +591,9 @@ export default function Inbox({ user, onNavigate, onLogout }) {
                     </div>
                   )}
                   {attachmentError && <div className="inbox-attachment-error" role="alert">{attachmentError}</div>}
-
+                  
+                    
+                  
                   <div className="inbox-composer-input">
                     <input value={message} onChange={(event) => setMessage(event.target.value)}
                       placeholder="Type message here or drop files into this chat" />
