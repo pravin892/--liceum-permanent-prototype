@@ -1,7 +1,9 @@
+
 export const freelancers = [
   {
     id: "FRE-001",
     name: "Ragul R.",
+    email: "worker@demo.com",
     role: "DQW",
     location: "Karur, India",
     hourlyRate: 211,
@@ -13,6 +15,7 @@ export const freelancers = [
   {
     id: "FRE-002",
     name: "Khoa N.",
+    email: "khoa@demo.com",
     role: "Full Stack",
     location: "Mesa, United States",
     hourlyRate: 123,
@@ -24,6 +27,7 @@ export const freelancers = [
   {
     id: "FRE-003",
     name: "Liceum A.",
+    email: "liceum@demo.com",
     role: "AI Developer",
     location: "Pune, India",
     hourlyRate: 85,

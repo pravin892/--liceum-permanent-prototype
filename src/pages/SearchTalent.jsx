@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import Header from "../components/Header.jsx";
 import { freelancers } from "../data/freelancers.js";
 import { projects } from "../data/projects.js";
+import { getWorkerAvailability } from "../features/availability/storage.js";
 
 export default function SearchTalent({ user, onNavigate, onLogout }) {
   const [query, setQuery] = useState("");
@@ -12,18 +13,17 @@ export default function SearchTalent({ user, onNavigate, onLogout }) {
   const [maxRate, setMaxRate] = useState("");
   const [country, setCountry] = useState("");
   const [badge, setBadge] = useState("");
+  const [availableOnly, setAvailableOnly] = useState(false);
 
   const [selectedFreelancer, setSelectedFreelancer] = useState(null);
   const [selectedProject, setSelectedProject] = useState("");
   const [inviteMessage, setInviteMessage] = useState("");
   const [invitesLeft, setInvitesLeft] = useState(29);
 
-  const defaultMessage = (name) =>
-    `Hello ${name.split(" ")[0]},
-
-I'd like to invite you to take a look at the job I've posted.
-
-Please submit a proposal if you're available and interested.`;
+  // Read worker availability using the worker's email.
+  const getAvailability = (freelancer) => {
+    return getWorkerAvailability(freelancer.email);
+  };
 
   const countries = [
     ...new Set(
@@ -48,7 +48,6 @@ Please submit a proposal if you're available and interested.`;
       const matchesCountry =
         !country || f.location.endsWith(country);
 
-      // Demo badge mapping based on job success score.
       const matchesBadge =
         !badge ||
         (badge === "Top Rated" && f.jobSuccess >= 90) ||
@@ -56,15 +55,36 @@ Please submit a proposal if you're available and interested.`;
           f.jobSuccess > 0 &&
           f.jobSuccess < 90);
 
+      const isAvailable =
+        getAvailability(f) === "available";
+
+      const matchesAvailability =
+        !availableOnly || isAvailable;
+
       return (
         matchesSearch &&
         matchesMin &&
         matchesMax &&
         matchesCountry &&
-        matchesBadge
+        matchesBadge &&
+        matchesAvailability
       );
     });
-  }, [query, minRate, maxRate, country, badge]);
+  }, [
+    query,
+    minRate,
+    maxRate,
+    country,
+    badge,
+    availableOnly,
+  ]);
+
+  const defaultMessage = (name) =>
+    `Hello ${name.split(" ")[0]},
+
+I'd like to invite you to take a look at the job I've posted.
+
+Please submit a proposal if you're available and interested.`;
 
   const openInvite = (freelancer) => {
     setSelectedFreelancer(freelancer);
@@ -89,14 +109,26 @@ Please submit a proposal if you're available and interested.`;
       return;
     }
 
-    const project = projects.find((p) => p.id === selectedProject);
+    const project = projects.find(
+      (p) => p.id === selectedProject
+    );
 
     alert(
-      `Invitation sent to ${selectedFreelancer.name} for ${project?.title || "the selected project"}!`
+      `Invitation sent to ${selectedFreelancer.name} for ${
+        project?.title || "the selected project"
+      }!`
     );
 
     setInvitesLeft((count) => count - 1);
     closeInvite();
+  };
+
+  const clearFilters = () => {
+    setMinRate("");
+    setMaxRate("");
+    setCountry("");
+    setBadge("");
+    setAvailableOnly(false);
   };
 
   return (
@@ -122,7 +154,9 @@ Please submit a proposal if you're available and interested.`;
           </div>
 
           <button
-            className={`filter-toggle ${showFilters ? "filter-active" : ""}`}
+            className={`filter-toggle ${
+              showFilters ? "filter-active" : ""
+            }`}
             onClick={() => setShowFilters(!showFilters)}
           >
             ⚲ &nbsp; Filters
@@ -183,14 +217,21 @@ Please submit a proposal if you're available and interested.`;
               </div>
             </div>
 
+            {/* AVAILABLE NOW FILTER */}
+            <label className="availability-filter">
+              <input
+                type="checkbox"
+                checked={availableOnly}
+                onChange={(e) =>
+                  setAvailableOnly(e.target.checked)
+                }
+              />
+              <span>Available Now</span>
+            </label>
+
             <button
               className="clear-filters"
-              onClick={() => {
-                setMinRate("");
-                setMaxRate("");
-                setCountry("");
-                setBadge("");
-              }}
+              onClick={clearFilters}
             >
               Clear Filters
             </button>
@@ -203,54 +244,75 @@ Please submit a proposal if you're available and interested.`;
 
         <div className="freelancer-list">
           {shownFreelancers.length > 0 ? (
-            shownFreelancers.map((f) => (
-              <article className="freelancer-card" key={f.id}>
-                <div className="freelancer-main">
-                  <div className="freelancer-avatar">
-                    {f.name.charAt(0)}
-                  </div>
+            shownFreelancers.map((f) => {
+              const isAvailable =
+                getAvailability(f) === "available";
 
-                  <div className="freelancer-info">
-                    <h3>{f.name}</h3>
-                    <p className="freelancer-role">{f.role}</p>
-
-                    <div className="freelancer-meta">
-                      <span>📍 {f.location}</span>
-                      <strong>◆ ${f.hourlyRate}/hr</strong>
-                      <span className="job-success">
-                        ▥ &nbsp;{f.jobSuccess}% Job Success
-                      </span>
+              return (
+                <article className="freelancer-card" key={f.id}>
+                  <div className="freelancer-main">
+                    <div className="freelancer-avatar">
+                      {f.name.charAt(0)}
                     </div>
 
-                    <div className="freelancer-skills">
-                      {f.skills.map((skill) => (
-                        <span key={skill}>{skill}</span>
-                      ))}
+                    <div className="freelancer-info">
+                      <div className="freelancer-name-row">
+                        <h3>{f.name}</h3>
+
+                        <span
+                          className={`availability-badge ${
+                            isAvailable
+                              ? "available"
+                              : "unavailable"
+                          }`}
+                        >
+                          <span className="availability-dot" />
+                          {isAvailable
+                            ? "Available Now"
+                            : "Not Available"}
+                        </span>
+                      </div>
+
+                      <p className="freelancer-role">{f.role}</p>
+
+                      <div className="freelancer-meta">
+                        <span>📍 {f.location}</span>
+                        <strong>◆ ${f.hourlyRate}/hr</strong>
+                        <span className="job-success">
+                          ▥ &nbsp;{f.jobSuccess}% Job Success
+                        </span>
+                      </div>
+
+                      <div className="freelancer-skills">
+                        {f.skills.map((skill) => (
+                          <span key={skill}>{skill}</span>
+                        ))}
+                      </div>
+
+                      <p className="freelancer-description">
+                        {f.description}
+                      </p>
                     </div>
-
-                    <p className="freelancer-description">
-                      {f.description}
-                    </p>
                   </div>
-                </div>
 
-                <div className="freelancer-actions">
-                  <button
-                    className="message-btn"
-                    onClick={() => onNavigate("inbox")}
-                  >
-                    ▢ &nbsp;Message
-                  </button>
+                  <div className="freelancer-actions">
+                    <button
+                      className="message-btn"
+                      onClick={() => onNavigate("inbox")}
+                    >
+                      ▢ &nbsp;Message
+                    </button>
 
-                  <button
-                    className="invite-btn"
-                    onClick={() => openInvite(f)}
-                  >
-                    ♙ &nbsp;Invite
-                  </button>
-                </div>
-              </article>
-            ))
+                    <button
+                      className="invite-btn"
+                      onClick={() => openInvite(f)}
+                    >
+                      ♙ &nbsp;Invite
+                    </button>
+                  </div>
+                </article>
+              );
+            })
           ) : (
             <div className="no-freelancers">
               No freelancers found. Try changing your search or filters.
@@ -259,7 +321,7 @@ Please submit a proposal if you're available and interested.`;
         </div>
       </main>
 
-      {/* Invite Freelancer Modal */}
+      {/* INVITE FREELANCER MODAL */}
       {selectedFreelancer && (
         <div
           className="invite-overlay"
@@ -304,14 +366,21 @@ Please submit a proposal if you're available and interested.`;
 
               <select
                 value={selectedProject}
-                onChange={(e) => setSelectedProject(e.target.value)}
+                onChange={(e) =>
+                  setSelectedProject(e.target.value)
+                }
               >
-                <option value="">Select a job post or project</option>
+                <option value="">
+                  Select a job post or project
+                </option>
 
                 {projects
                   .filter((p) => p.status === "active")
                   .map((project) => (
-                    <option key={project.id} value={project.id}>
+                    <option
+                      key={project.id}
+                      value={project.id}
+                    >
                       {project.title}
                     </option>
                   ))}
@@ -324,7 +393,9 @@ Please submit a proposal if you're available and interested.`;
               <textarea
                 maxLength={500}
                 value={inviteMessage}
-                onChange={(e) => setInviteMessage(e.target.value)}
+                onChange={(e) =>
+                  setInviteMessage(e.target.value)
+                }
               />
 
               <button
@@ -472,6 +543,23 @@ Please submit a proposal if you're available and interested.`;
           font-size: 14px;
         }
 
+        .availability-filter {
+          display: flex;
+          align-items: center;
+          gap: 9px;
+          margin-top: 22px;
+          cursor: pointer;
+          font-size: 14px;
+          font-weight: 600;
+        }
+
+        .availability-filter input {
+          width: 17px;
+          height: 17px;
+          accent-color: #08a34b;
+          cursor: pointer;
+        }
+
         .clear-filters {
           margin-top: 16px;
           background: transparent;
@@ -524,9 +612,46 @@ Please submit a proposal if you're available and interested.`;
           min-width: 0;
         }
 
+        .freelancer-name-row {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          flex-wrap: wrap;
+        }
+
         .freelancer-info h3 {
           font-size: 17px;
           margin: 0 0 6px;
+        }
+
+        .availability-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 5px 10px;
+          border-radius: 20px;
+          font-size: 12px;
+          font-weight: 600;
+          margin-bottom: 6px;
+        }
+
+        .availability-badge.available {
+          color: #138653;
+          background: #eaf8f0;
+          border: 1px solid #c7ead7;
+        }
+
+        .availability-badge.unavailable {
+          color: #777;
+          background: #f2f2f2;
+          border: 1px solid #dedede;
+        }
+
+        .availability-dot {
+          width: 7px;
+          height: 7px;
+          border-radius: 50%;
+          background: currentColor;
         }
 
         .freelancer-role {
@@ -613,8 +738,6 @@ Please submit a proposal if you're available and interested.`;
           background: white;
           border-radius: 12px;
         }
-
-        /* Invite modal */
 
         .invite-overlay {
           position: fixed;

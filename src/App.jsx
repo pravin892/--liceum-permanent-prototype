@@ -8,6 +8,7 @@ import ForgotPassword from "./pages/ForgotPassword.jsx";
 
 import Projects from "./pages/Projects.jsx";
 import AccountSettings from "./pages/AccountSettings.jsx";
+import WorkerAccountSettings from "./pages/WorkerAccountSettings.jsx";
 import PostJob from "./pages/PostJob.jsx";
 
 import MyJobPosts from "./pages/MyJobPosts.jsx";
@@ -20,6 +21,7 @@ import AdminProjects from "./pages/AdminProjects.jsx";
 import Charges from "./pages/Charges.jsx";
 import Transactions from "./pages/Transactions.jsx";
 import Inbox from "./pages/Inbox.jsx";
+
 import WorkerProjects from "./pages/WorkerProjects.jsx";
 import WorkerBids from "./pages/WorkerBids.jsx";
 import WorkerActiveContracts from "./pages/WorkerActiveContracts.jsx";
@@ -70,16 +72,37 @@ function AuthenticatedApp() {
 
   const isWorker = user?.role === "Worker";
 
+  // Worker-specific pages
   const workerPages = {
+    "account-settings": (
+      <WorkerAccountSettings {...pageProps} />
+    ),
+
     "worker-bids": <WorkerBids {...pageProps} />,
-    "worker-active-contracts": <WorkerActiveContracts {...pageProps} />,
-    "worker-contract-history": <WorkerContractHistory {...pageProps} />,
-    "worker-financial-summary": <WorkerFinancialSummary {...pageProps} />,
-    "worker-transaction-history": <WorkerTransactionHistory {...pageProps} />,
+
+    "worker-active-contracts": (
+      <WorkerActiveContracts {...pageProps} />
+    ),
+
+    "worker-contract-history": (
+      <WorkerContractHistory {...pageProps} />
+    ),
+
+    "worker-financial-summary": (
+      <WorkerFinancialSummary {...pageProps} />
+    ),
+
+    "worker-transaction-history": (
+      <WorkerTransactionHistory {...pageProps} />
+    ),
   };
 
-  const authenticatedPages = {
-    "account-settings": <AccountSettings {...pageProps} />,
+  // Requester-specific pages
+  const requesterPages = {
+    "account-settings": (
+      <AccountSettings {...pageProps} />
+    ),
+
     "post-job": <PostJob {...pageProps} />,
     "my-job-posts": <MyJobPosts {...pageProps} />,
     offers: <Offers {...pageProps} />,
@@ -93,18 +116,24 @@ function AuthenticatedApp() {
     inbox: <Inbox {...pageProps} />,
   };
 
+  // Worker dashboard
   if (isWorker && page === "projects") {
     return <WorkerProjects {...pageProps} />;
   }
 
-  if (page === "projects") {
+  // Requester dashboard
+  if (!isWorker && page === "projects") {
     return <Projects {...pageProps} />;
   }
 
-  if (isWorker && workerPages[page]) return workerPages[page];
+  // Worker navigation
+  if (isWorker && workerPages[page]) {
+    return workerPages[page];
+  }
 
-  if (authenticatedPages[page]) {
-    return authenticatedPages[page];
+  // Requester navigation
+  if (!isWorker && requesterPages[page]) {
+    return requesterPages[page];
   }
 
   if (page === "signup") {
@@ -148,14 +177,25 @@ function AuthenticatedApp() {
         }
 
         const saved = readUser();
-
         const normalizedEmail = email.toLowerCase();
+
         const loggedInUser =
           saved?.email?.toLowerCase() === normalizedEmail
             ? saved
             : normalizedEmail === "worker@demo.com"
-              ? { first: "Worker", last: "Account", email, role: "Worker", country: "India" }
-              : { first: "Requester", last: "Account", email, role: "Requester" };
+              ? {
+                  first: "Worker",
+                  last: "Account",
+                  email,
+                  role: "Worker",
+                  country: "India",
+                }
+              : {
+                  first: "Requester",
+                  last: "Account",
+                  email,
+                  role: "Requester",
+                };
 
         enter(loggedInUser);
       }}
